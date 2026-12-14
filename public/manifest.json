@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "G.A.L.E \u2014 Gamified Algorithmic Learning Engine",
+  "short_name": "G.A.L.E",
+  "description": "An endless feed of algorithm challenges, playful worlds, and little lightbulb moments. Practice anywhere, even offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "icons": [
+    {
+      "src": "/gale-code-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/gale-code-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

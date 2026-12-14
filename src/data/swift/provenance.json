@@ -1,0 +1,26 @@
+{
+  "source": "GALES/GALES",
+  "sha256": {
+    "QuestionBank.json": "b85ee149065dc36a67d7f7ad2c6ff829f4da9a20cb9be6721433175adee38e93",
+    "InterviewBank.json": "b4d2ca8aa0a2b51dde77a6bf158c5575759791f5bb64b0099f8ec19a02ea0264",
+    "Challenge.swift": "9e2bd3222238cd324b4f91e87ce391e2ea4793f16f86bee19176f55af6056f87",
+    "CuratedLessonBank.swift": "30b602bf5fcac12ab0c2805556b8c7384f6e2de8cf2b424b5d18f2cd63a60763",
+    "CompanySurgeQuestionBank.swift": "c1937111660db2d8e1d624ec5a1af70f950b8f7181076499c5dc109c02c86b4d",
+    "Progression.swift": "4fffcfa3052b932051a21210bfff31421714727257220c5a45e78acef49b28bb",
+    "InterviewLoop.swift": "83d3f5c69143138a113b9b7179b10fd2b50121923d3bcfcefc020adb28ba00ae",
+    "GameEngine.swift": "ec1c36b449c90b497f03fd0cd419507cc3837f2663bc44c774ac6dcdd2be0095"
+  },
+  "counts": {
+    "zones": {
+      "0": 33,
+      "1": 73,
+      "2": 26,
+      "3": 18,
+      "4": 14,
+      "5": 15
+    },
+    "companyQuestions": 51,
+    "companies": 16,
+    "lessons": 11
+  }
+}

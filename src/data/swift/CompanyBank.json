@@ -1,0 +1,1517 @@
+[
+  {
+    "companySurge" : "META_SURGE",
+    "correctIndex" : 0,
+    "description" : "Meta's TAO caches social-graph nodes in front of MySQL. When a celebrity's profile is updated, its cache entry is invalidated and thousands of readers miss at a moment, all hitting the database. Which strategy prevents this thundering herd?",
+    "difficulty" : "hard",
+    "explanation" : "Meta's TAO and Memcached infrastructures use leases to grant a single client permission to recalculate a cache miss, while other clients wait or receive stale data briefly to avoid thundering herds.",
+    "id" : "meta_surge_1",
+    "options" : [
+      "Leases: only one client may refill a missed key; others wait briefly or read stale",
+      "Delete the key on write and let the next reader repopulate it",
+      "Write-through: update every cached copy before acknowledging the write",
+      "Give hot keys a short TTL so stale entries expire quickly"
+    ],
+    "parts" : [
+      {
+        "code" : "\/\/ Meta Social Graph API Client\nfunc getRelationship(userId: String) -> Relationship {\n    \/\/ How to route read requests after a write?\n}",
+        "correctIndex" : 0,
+        "description" : "INTERVIEWER FOLLOW-UP: Leases fixed the herd, but cross-region replication lag means a user in London who just edited their profile sometimes sees the old version. What is the cheapest way to guarantee they always see their own write?",
+        "explanation" : "Only the writer needs to see the write immediately, so only the writer's reads are pinned to the primary until replication catches up. Synchronous global replication also works but makes every write pay cross-ocean latency; reading the nearest replica or tuning TTLs still allows stale reads.",
+        "id" : "meta_surge_1_p2",
+        "options" : [
+          "Pin that user's reads to the primary region for a short window after they write",
+          "Synchronously replicate every write to all regions before acknowledging it",
+          "Read from the nearest replica; replication lag is usually under a second",
+          "Lower cache TTLs in remote regions so stale data expires faster"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Cross-Region Graph Replication",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "System Design",
+    "title" : "Meta TAO Cache Invalidation",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "def lowestCommonAncestor(root, p, q):\n    curr = root\n    while curr:\n        if p.val > curr.val and q.val > curr.val:\n            curr = curr.right\n        elif p.val < curr.val and q.val < curr.val:\n            curr = curr.left\n        else:\n            return curr",
+    "companySurge" : "META_SURGE",
+    "correctIndex" : 0,
+    "description" : "Given the Binary Search Tree below, find the Lowest Common Ancestor (LCA) of nodes p = 2 and q = 8. (The LCA is the lowest node in T that has both p and q as descendants).",
+    "diagramData" : {
+      "0" : "Root (6)",
+      "1" : "p = 2",
+      "2" : "q = 8"
+    },
+    "diagramType" : "bst",
+    "difficulty" : "medium",
+    "explanation" : "In a BST, if one node is smaller than the current node (2 < 6) and the other is larger (8 > 6), they split here, so 6 is the LCA. 2 and 8 are each only an ancestor of themselves, and 4 isn't an ancestor of 8 at all. The walk takes O(h) time.",
+    "id" : "meta_tree_lca",
+    "options" : [
+      "Node 6",
+      "Node 2",
+      "Node 4",
+      "Node 8"
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Meta: Lowest Common Ancestor of a BST",
+    "treeNodes" : [
+      6,
+      2,
+      8,
+      0,
+      4,
+      7,
+      9,
+      null,
+      null,
+      3,
+      5
+    ],
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "META_SURGE",
+    "correctIndex" : 0,
+    "description" : "Meta Live receives 500,000 chat messages per second. Flaky cellular connections make clients retry, so a message ID can arrive again up to 30 seconds later. How do you drop duplicates in real time with bounded memory?",
+    "difficulty" : "hard",
+    "explanation" : "A few rotating Bloom filters cover the 30s retry window in fixed memory with O(1) checks (a rare false positive drops one chat message, which is acceptable). A full hash set grows forever, 10,000 IDs covers only 20ms at this rate, and a database index can't absorb 500k writes\/sec.",
+    "id" : "meta_surge_2",
+    "options" : [
+      "Time-windowed Bloom filters that rotate out every few seconds",
+      "A hash set of every message ID seen on the stream",
+      "An LRU cache of the 10,000 most recent message IDs",
+      "A unique index on message ID in the chat database"
+    ],
+    "pattern" : "Sliding Window",
+    "title" : "Live Stream Chat Deduplication",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "META_SURGE",
+    "correctIndex" : 0,
+    "description" : "Meta's username filter flags strings that become palindromes after deleting at most one character. Given s, which approach is correct and runs in O(n)?",
+    "difficulty" : "easy",
+    "explanation" : "You get one deletion, so at the first mismatch you must try both deletions, and each check is linear. Picking a side from its neighbor fails on \"abbab\": the neighbor test skips the left 'a' and fails, but deleting the last 'b' gives \"abba\". Counting letters ignores order, so \"aabb\" passes even though no single deletion makes it a palindrome.",
+    "id" : "meta_valid_palindrome_ii",
+    "options" : [
+      "Two pointers; on first mismatch, test s[l+1..r] or s[l..r-1]",
+      "Two pointers; on first mismatch, always skip the left character",
+      "Count letters; true if at most two letters have odd counts",
+      "Two pointers; on mismatch, skip the side whose next char matches"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now you may delete up to k characters, and k can be as large as n. How do you decide whether s can become a palindrome?",
+        "explanation" : "The fewest deletions that leave a palindrome is n minus the longest palindromic subsequence, an O(n²) interval DP. Branching on both sides is correct, but it costs O(2^k · n), not O(n). Counting mismatched pairs assumes the pairing never shifts, but one deletion re-aligns every pair after it.",
+        "id" : "meta_valid_palindrome_ii_p2",
+        "options" : [
+          "Longest palindromic subsequence DP; valid if n − LPS ≤ k",
+          "Branch both ways on each mismatch; this stays O(n) for any k",
+          "Count mismatched pairs from both ends; valid if count ≤ k",
+          "Greedily delete the left character at each mismatch, up to k times"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Up to k deletions",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Two Pointers",
+    "title" : "Almost-Palindrome Check",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "META_SURGE",
+    "correctIndex" : 0,
+    "description" : "Meta's feed ranker holds n = 10^7 relevance scores (arbitrary doubles) in an array and needs the k-th largest, k = 100. Which approach has the best average-case time?",
+    "difficulty" : "medium",
+    "explanation" : "Quickselect throws away one side of each partition, so its expected work is n + n\/2 + … = O(n). A size-k heap is a solid answer but still pays log k per element. Buckets only work for a bounded integer range, not arbitrary doubles.",
+    "id" : "meta_kth_largest_stream",
+    "options" : [
+      "Quickselect partitioning around random pivots: O(n) average",
+      "Min-heap of size k over all scores: O(n log k)",
+      "Sort scores descending and index k − 1: O(n log n)",
+      "Bucket the scores by value and scan buckets: O(n) always"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Scores now stream in forever. After each score arrives, report the current k-th largest. You get O(k) memory and O(log k) per score.",
+        "explanation" : "A min-heap holding the k largest scores has the k-th largest at its root, and each update costs O(log k). With a max-heap you'd evict the largest scores and report the wrong value. Rerunning quickselect needs O(n) memory, and a sorted array costs O(k) per insert.",
+        "id" : "meta_kth_largest_stream_p2",
+        "options" : [
+          "Size-k min-heap: push, pop if size > k, report the top",
+          "Size-k max-heap: push, pop if size > k, report the top",
+          "Rerun quickselect over every score seen after each arrival",
+          "Sorted array of size k with linear-scan insertion each time"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Unbounded stream",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Heap \/ Priority Queue",
+    "title" : "K-th Largest Score",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "UBER_SURGE",
+    "correctIndex" : 0,
+    "description" : "A rider requests a car. From 2 million moving drivers, find the ~10 nearest within milliseconds, while driver locations update every few seconds.",
+    "difficulty" : "medium",
+    "explanation" : "Cells turn a nearest-neighbor search into checking a few small buckets, and a location update is just moving a driver between cells. Scanning everyone is 2 million distance computations per request, a heap ordered by distance has to be rebuilt for every rider, and latitude alone ignores longitude, so \"close in latitude\" can be far away.",
+    "id" : "uber_nearest_drivers",
+    "options" : [
+      "Bucket drivers into geospatial cells (geohash \/ H3) and search the rider's cell and its neighbors",
+      "Compute the distance to every driver and sort",
+      "Keep one global min-heap of drivers ordered by distance to the rider",
+      "Store drivers in a B-tree keyed by latitude only"
+    ],
+    "pattern" : "System Design",
+    "title" : "Nearest Drivers",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "UBER_SURGE",
+    "correctIndex" : 0,
+    "description" : "Ride IDs stream into Uber's dispatcher. Support add(id) and firstUnique(), which returns the oldest ID seen exactly once. Which design is efficient?",
+    "difficulty" : "medium",
+    "explanation" : "The queue keeps arrival order and the count map tells you which IDs are no longer unique. Each ID is popped at most once, so both operations are amortized O(1). A plain hash map doesn't keep arrival order, and a set can't tell an ID seen once from one seen twice.",
+    "id" : "uber_first_unique_ride",
+    "options" : [
+      "Count map plus queue; pop the front while its count exceeds 1",
+      "Count map only; scan the map for a count of 1 on each query",
+      "Queue only; on a duplicate add, linearly remove the earlier copy",
+      "Hash set of seen IDs; return the earliest ID still in the set"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The SLA now requires every operation to be worst-case O(1), not amortized. How do you change the design?",
+        "explanation" : "When an ID becomes a duplicate, unlink its node from the doubly linked list in O(1). The head is always the answer, which is the same trick as an LRU cache. A single firstUnique call on the queue design can pop many stale IDs, and a singly linked list needs the predecessor to unlink.",
+        "id" : "uber_first_unique_ride_p2",
+        "options" : [
+          "Count map plus doubly linked list of uniques; map each ID to its node",
+          "Keep the queue; its pops are already worst-case O(1) per call",
+          "Count map plus a min-heap of unique IDs keyed by arrival time",
+          "Count map plus singly linked list of uniques; unlink on duplicate"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Worst-case O(1)",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Hash Map",
+    "title" : "First Unique Ride ID",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "A→B 3, A→C 1\nB→D 4, B→C 1\nC→D 10, C→B 5",
+    "companySurge" : "UBER_SURGE",
+    "correctIndex" : 0,
+    "description" : "Uber's road graph has directed edges weighted in minutes, shown below. What is the fastest route from A to D?",
+    "difficulty" : "medium",
+    "explanation" : "Dijkstra settles C at 1, then B at 3 (directly, since 3 beats 1+5), then D at 3+4 = 7. Always taking the cheapest outgoing edge goes A→C→B→D for 10, which is why you need a priority queue instead of a greedy walk.",
+    "id" : "uber_fastest_eta",
+    "options" : [
+      "7 min via A→B→D",
+      "10 min via A→C→B→D",
+      "11 min via A→C→D",
+      "14 min via A→B→C→D"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Riders now want the cheapest route using at most k intermediate stops. Edge weights stay non-negative. What is the standard correct approach?",
+        "explanation" : "Round i relaxes edges from the previous round's array, so after k+1 rounds you have the best cost using at most k+1 edges. Relaxing in place lets one round chain several edges and breaks the stop limit. Dijkstra with one best cost per node discards a pricier path that uses fewer stops, which may be the only one within k.",
+        "id" : "uber_fastest_eta_p2",
+        "options" : [
+          "Bellman-Ford for k+1 rounds, relaxing from a copy of the last round",
+          "Dijkstra keeping only the best cost per node, skipping paths over k",
+          "Bellman-Ford for k+1 rounds, relaxing in place on a single array",
+          "BFS by number of stops, keeping the first cost found per node"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: At most k stops",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Fastest Driver ETA",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "AIRBNB_SURGE",
+    "correctIndex" : 0,
+    "description" : "Airbnb receives listing tags sorted by an unknown alphabet. You derive letter order from adjacent words, or return \"\" if no order is possible. Which input must return \"\"?",
+    "difficulty" : "hard",
+    "explanation" : "If a longer word comes before its own prefix, no alphabet can produce that order. Candidates who only compare the first differing letter miss this check. The other three inputs are consistent: a prefix may come first, and the remaining two give acyclic edges (b<a, a<c and c<b, b<d).",
+    "id" : "airbnb_alien_dictionary",
+    "options" : [
+      "[\"abc\", \"ab\"]",
+      "[\"ab\", \"abc\"]",
+      "[\"ba\", \"bc\", \"ac\"]",
+      "[\"cab\", \"cad\", \"bad\"]"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "With letter edges built, you run Kahn's algorithm. Words like [\"a\",\"b\",\"a\"] create contradictory edges. How does Kahn's algorithm reveal that the input is invalid?",
+        "explanation" : "Letters on a cycle never reach in-degree zero, so they are never output and the result comes up short. Checking for a starting zero in-degree misses cycles when other letters, outside the cycle, do start at zero. An in-degree above one only means a letter has several predecessors, which is not a cycle.",
+        "id" : "airbnb_alien_dictionary_p2",
+        "options" : [
+          "Fewer letters are output than exist, so some letters sit in a cycle",
+          "No letter has in-degree zero at the start of the algorithm",
+          "Some letter has an in-degree greater than one at the start",
+          "Two adjacent words share the same first letter somewhere"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Detect contradictions",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Topological Sort",
+    "title" : "Alien Dictionary Order",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "AIRBNB_SURGE",
+    "correctIndex" : 0,
+    "description" : "Airbnb pages listing IDs as a list of lists like [[1,2],[],[3],[],[]]. Implement next() and hasNext() without copying the data. Which design is correct?",
+    "difficulty" : "medium",
+    "explanation" : "hasNext must skip past empty rows, including trailing and back-to-back ones, before it answers. Otherwise it returns true at the trailing [] rows and next() throws. Skipping only one empty row fails on [],[], and copying works but was ruled out.",
+    "id" : "airbnb_flatten_2d_iterator",
+    "options" : [
+      "Row and column indices; hasNext skips empty rows before answering",
+      "Row and column indices; hasNext only checks row < number of rows",
+      "Row and column indices; next skips at most one empty row afterward",
+      "Copy every element into a single flat list inside the constructor"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Lists can now nest to any depth, like [1,[2,[3,[]]],4]. You still may not pre-flatten everything. What structure drives the iterator?",
+        "explanation" : "The stack mirrors the recursion: when the top iterator yields a list, push its iterator, and when an iterator is exhausted, pop it. This keeps depth-first order with O(depth) memory. A queue gives breadth-first order (1,4,2,…), and a fixed number of indices can't handle unbounded depth.",
+        "id" : "airbnb_flatten_2d_iterator_p2",
+        "options" : [
+          "Stack of iterators; hasNext descends into lists until an integer is next",
+          "Queue of iterators, processing nested lists level by level",
+          "Row and column indices plus a third index for deeper lists",
+          "Recursively flatten everything into a list inside hasNext"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Arbitrary nesting",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Two Pointers",
+    "title" : "Flatten 2D Iterator",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "STRIPE_SURGE",
+    "correctIndex" : 0,
+    "description" : "A client's request to charge a card times out, so it retries. The first request actually succeeded. How does the payments API guarantee the customer is charged exactly once?",
+    "difficulty" : "medium",
+    "explanation" : "The key identifies the logical operation, so a retry returns the stored result instead of charging again, even if the first attempt's response was lost. A 60-second amount\/card window blocks legitimate repeat purchases, a transaction can't roll back a charge that already committed, and a longer timeout only makes the race less likely.",
+    "id" : "stripe_idempotency",
+    "options" : [
+      "Client sends an idempotency key; the server stores the first response under it and replays it for retries",
+      "Reject any charge with the same amount and card within 60 seconds",
+      "Wrap the charge in a database transaction so the retry rolls back",
+      "Have the client wait longer before retrying"
+    ],
+    "pattern" : "Hash Map",
+    "title" : "Retried Charges",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "STRIPE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Stripe processes transfers A→B $30, B→C $20, C→A $10, and A→C $5. Using a hash map of net balances, what is C's final balance?",
+    "difficulty" : "easy",
+    "explanation" : "For each transfer, subtract from the sender and add to the receiver. C receives 20 + 5 and sends 10, so C ends at +15. Counting only incoming money gives +$25, the usual slip.",
+    "id" : "stripe_ledger_net_balance",
+    "options" : [
+      "+$15",
+      "+$25",
+      "+$10",
+      "−$15"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Webhooks retry, so a transfer (each has a unique ID) may arrive twice, and events can arrive out of order. How do you keep balances exact?",
+        "explanation" : "Deduplicating by ID makes processing idempotent, and since addition is commutative, arrival order doesn't change the balances. Matching on sender, receiver, and amount drops legitimate repeat payments, such as two $5 coffees. Rejecting older timestamps throws away valid late events.",
+        "id" : "stripe_ledger_net_balance_p2",
+        "options" : [
+          "Keep a set of processed transfer IDs; skip repeats; sums are order-free",
+          "Treat transfers with the same sender, receiver, and amount as duplicates",
+          "Sort by timestamp, then drop consecutive events with equal amounts",
+          "Reject events whose timestamp is older than the last processed one"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Retries and reordering",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Hash Map",
+    "title" : "Ledger Net Balances",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "STRIPE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Stripe allows at most 100 requests per API key in any rolling 60-second window. Which check enforces this exactly?",
+    "difficulty" : "medium",
+    "explanation" : "A sliding log holds exactly the requests from the last 60 seconds, so its size is the rolling count. A fixed-minute counter lets through 200 requests across a minute boundary. Requiring 0.6 s between requests blocks legitimate bursts.",
+    "id" : "stripe_api_rate_limiter",
+    "options" : [
+      "Per-key queue of timestamps; drop those ≥ 60 s old; allow if size < 100",
+      "Per-key counter reset at each clock minute; allow if counter < 100",
+      "Per-key last-request time; allow only if 0.6 s have passed since it",
+      "One global timestamp queue shared by all keys; allow if size < 100"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Limits rise to 10,000 per minute across millions of keys, and storing timestamp queues costs too much memory. A smooth approximation is acceptable.",
+        "explanation" : "A token bucket stores two numbers per key. On each request it adds elapsed × rate tokens, capped at capacity, then spends one if available. Capping the queue makes the limit wrong, binary search still stores every timestamp, and a shared bucket lets one noisy key throttle everyone.",
+        "id" : "stripe_api_rate_limiter_p2",
+        "options" : [
+          "Token bucket per key: store tokens and last refill time, refill lazily",
+          "Keep the timestamp queue but cap each queue at 1,000 entries",
+          "Binary search a sorted timestamp list instead of popping from it",
+          "One global token bucket shared by every API key on the server"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Millions of keys",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Sliding Window",
+    "title" : "Per-Key Rate Limiter",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "SPOTIFY_SURGE",
+    "correctIndex" : 0,
+    "description" : "Spotify cleans artist tags by keeping at most k occurrences of each character, in original order (count per character, not per run). For s = \"mississippi\" and k = 2, what remains?",
+    "difficulty" : "easy",
+    "explanation" : "Keep a count map and emit a character only while its count is ≤ k: m, i, s, s, i, then the extra s's and i's are dropped, then p, p. Leaving the string unchanged comes from capping only adjacent runs, and \"missisipp\" is the off-by-one result that keeps k+1 of each.",
+    "id" : "spotify_cap_repeats",
+    "options" : [
+      "\"missipp\"",
+      "\"mississippi\"",
+      "\"misp\"",
+      "\"missisipp\""
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "New rule: delete any run of exactly k adjacent equal characters, and repeat until none remain. For s = \"abbbaac\" and k = 3, what is left?",
+        "explanation" : "Push (char, runCount) onto a stack and pop when the count reaches k. Removing \"bbb\" joins 'a' + \"aa\" into a new run of three, which also disappears, leaving \"c\" in one O(n) pass. \"aaac\" is what you get without the cascade.",
+        "id" : "spotify_cap_repeats_p2",
+        "options" : [
+          "\"c\"",
+          "\"aaac\"",
+          "\"ac\"",
+          "\"\""
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Cascading adjacent runs",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Hash Map",
+    "title" : "Cap Character Repeats",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "SPOTIFY_SURGE",
+    "correctIndex" : 0,
+    "description" : "Spotify's related-artists graph is unweighted and undirected. Find the fewest hops from artist S to artist T. Which approach is correct?",
+    "difficulty" : "medium",
+    "explanation" : "BFS explores nodes in order of distance, so the first time it reaches T is along a shortest path. DFS finds some path, often a long one, and a global visited set can block the shorter route. Union-Find only tells you whether S and T are connected.",
+    "id" : "spotify_artist_hops",
+    "options" : [
+      "BFS from S, stopping when T is first discovered",
+      "DFS from S, returning the first path that reaches T",
+      "DFS with a global visited set, returning the path length found",
+      "Union-Find over all edges, then report T's component size"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The graph now has 100M artists, average degree 50, and answers are usually within 6 hops. Plain BFS times out. What do you change?",
+        "explanation" : "Searching from both ends explores about 2·b^(d\/2) nodes instead of b^d, roughly 250,000 vs 15.6 billion for b = 50 and d = 6. With unit weights, Dijkstra explores the same nodes as BFS and adds heap overhead. Floyd–Warshall is O(V³), impossible at 10^8 nodes.",
+        "id" : "spotify_artist_hops_p2",
+        "options" : [
+          "Bidirectional BFS, expanding the smaller frontier until they meet",
+          "Switch to DFS, since its lower memory use makes it faster here",
+          "Dijkstra with a heap so the nearest artists are expanded first",
+          "Precompute all-pairs distances with Floyd–Warshall, then look up"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: 100M-artist graph",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Related Artist Hops",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "def rightSideView(root):\n    if not root: return []\n    res = []\n    queue = [root]\n    while queue:\n        res.append(queue[-1].val) # rightmost element\n        queue = [child for node in queue for child in (node.left, node.right) if child]\n    return res",
+    "companySurge" : "AMAZON_SURGE",
+    "correctIndex" : 0,
+    "description" : "Imagine standing on the right side of the binary tree shown in the diagram. What node values are visible from top to bottom?",
+    "diagramType" : "binary_tree",
+    "difficulty" : "medium",
+    "explanation" : "Take the rightmost node of each BFS level: level 0 → 1, level 1 → 3, level 2 → 4. Node 5 is on the same level as 4 but further left, so it's hidden. Following only right children would miss levels where the rightmost node hangs off a left branch.",
+    "id" : "amzn_tree_right_view",
+    "options" : [
+      "[1, 3, 4]",
+      "[1, 3, 5]",
+      "[1, 2, 5]",
+      "[1, 3]"
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Amazon: Binary Tree Right Side View",
+    "treeNodes" : [
+      1,
+      2,
+      3,
+      null,
+      5,
+      null,
+      4
+    ],
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "AMAZON_SURGE",
+    "correctIndex" : 0,
+    "description" : "A warehouse floor is a grid with shelves as obstacles. A robot moves up\/down\/left\/right, one cell per step. Find the fewest steps to a pick location.",
+    "difficulty" : "medium",
+    "explanation" : "Every move costs the same, so BFS reaches each cell first by a shortest path, in O(rows × cols). DFS must explore every path to be sure, Dijkstra gives the same answer with extra log-factor overhead for equal weights, and greedy stepping can walk into dead ends and miss shorter routes.",
+    "id" : "amzn_robot_grid",
+    "options" : [
+      "BFS from the robot's cell, marking cells visited as they're enqueued",
+      "DFS from the robot's cell, keeping the shortest path found",
+      "Dijkstra's algorithm with a priority queue",
+      "Greedily step toward the target, backing up when blocked"
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Warehouse Robot Routing",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "AMAZON_SURGE",
+    "correctIndex" : 0,
+    "description" : "Given Amazon search logs, return the k most frequent query strings. The interviewer wants O(n) time, not O(n log k). What do you do?",
+    "difficulty" : "medium",
+    "explanation" : "A frequency is at most n, so an array of n+1 buckets holds the queries by count, and reading from the top bucket gives the top k in O(n). The heap is the usual answer but costs O(n log k). Both sorting answers are O(n log n).",
+    "id" : "amazon_top_k_frequent",
+    "options" : [
+      "Count in a hash map, bucket by frequency, scan buckets from the top",
+      "Count in a hash map, keep a size-k min-heap of (count, query)",
+      "Count in a hash map, sort entries by count, take the first k",
+      "Sort the queries, count equal runs with two pointers, take top k"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The logs are 2 TB on disk. RAM can hold counts for about 1% of the distinct queries. You still need the exact top k.",
+        "explanation" : "Hashing by query sends every copy of a query to the same shard, so each shard's counts are exact and fit in memory. Splitting by file position scatters one query's count across chunks, so a query that is common overall can miss every chunk's top k. Sampling gives only an approximate ranking.",
+        "id" : "amazon_top_k_frequent_p2",
+        "options" : [
+          "Hash-partition queries into shards, count each shard, merge shard top-k",
+          "Split the file into equal chunks, take each chunk's top k, merge",
+          "Stream once, keeping only a size-k heap of queries seen so far",
+          "Count a random 1% sample of lines and rank from the sample"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Logs exceed memory",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Hash Map",
+    "title" : "Top K Search Queries",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "      1\n     \/ \\\n    2   3\n     \\\n      4",
+    "companySurge" : "AMAZON_SURGE",
+    "correctIndex" : 0,
+    "description" : "An Amazon warehouse routing tree is shown below. Does a root-to-leaf path sum to 3?",
+    "difficulty" : "easy",
+    "explanation" : "A leaf has no children, and node 2 has a right child, 4. The only root-to-leaf paths are 1→2→4 = 7 and 1→3 = 4, so the answer is no. The tempting bug returns true on reaching a null child, which treats a one-child node like node 2 as a leaf.",
+    "id" : "amazon_root_to_leaf_sum",
+    "options" : [
+      "No: 1→2 stops at node 2, which still has a child",
+      "Yes: 1→2 sums to 3, and node 2 has a null left child",
+      "Yes: node 3 is a leaf whose own value is 3",
+      "Yes: any root-to-node path summing to 3 should count"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now count every downward path (any start node, any lower end node) that sums to the target. Values can be negative, and you need O(n) time.",
+        "explanation" : "At each node, the number of valid paths ending there is count[prefix − target], the same trick as subarray-sum-equals-k. You remove the node's prefix on backtrack so sibling branches don't match each other. A sliding window breaks with negative values, and starting a DFS at every node costs O(n²) and only counts paths ending at leaves.",
+        "id" : "amazon_root_to_leaf_sum_p2",
+        "options" : [
+          "DFS with a prefix-sum count map; add on entry, remove on backtrack",
+          "Sliding window over the current root-to-node path during DFS",
+          "Prefix-sum count map shared across branches, never decremented",
+          "Run a root-to-leaf path-sum DFS from every node, total the counts"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Any downward path",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Warehouse Route Sum",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "NETFLIX_SURGE",
+    "correctIndex" : 0,
+    "description" : "Netflix Open Connect edge servers stream 4K video streams. When network congestion spikes, client playback buffers drop. Which algorithm adjusts video chunk quality smoothly without causing video stuttering or constant resolution flipping?",
+    "difficulty" : "medium",
+    "explanation" : "Buffer occupancy is a smooth, lagging signal: a full buffer can ride out a dip without switching, and a draining buffer steps quality down early. Last-segment throughput is noisy and causes constant flipping, stall-then-climb reacts only after the user already saw a stall, and the session average reacts far too slowly to congestion.",
+    "id" : "netflix_surge_1",
+    "options" : [
+      "Buffer-based (BOLA): choose bitrate from how full the playback buffer is",
+      "Throughput-based: pick the highest bitrate below the last segment's measured speed",
+      "Drop to the lowest bitrate after any stall, then step up one level per segment",
+      "Pick the bitrate matching the average throughput of the whole session so far"
+    ],
+    "pattern" : "Greedy",
+    "title" : "Netflix Video CDN Adaptive Bitrate Switching",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "NETFLIX_SURGE",
+    "correctIndex" : 0,
+    "description" : "Netflix caches title artwork with a fixed capacity, evicting the least recently used entry. get and put must both be O(1). Which structure works?",
+    "difficulty" : "medium",
+    "explanation" : "The map finds a node in O(1), and the doubly linked list can unlink that node and move it to the front in O(1), and evicts from the tail. A singly linked list must walk from the head to find the predecessor, which is O(n). A heap makes every touch O(log n).",
+    "id" : "netflix_lru_cache",
+    "options" : [
+      "Hash map to nodes of a doubly linked list ordered by recency",
+      "Hash map to nodes of a singly linked list ordered by recency",
+      "Hash map plus a min-heap keyed by each entry's last access time",
+      "Hash map plus an array of keys; move accessed keys to the end"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Each entry now expires exactly 30 s after it was put. get must never return an expired value, and LRU eviction still applies at capacity.",
+        "explanation" : "Checking expiry on read guarantees get never returns a stale value, and the LRU list still handles capacity. A periodic sweep can leave expired entries visible between runs. Refreshing the expiry on get turns a fixed TTL into a sliding one, which isn't what was asked.",
+        "id" : "netflix_lru_cache_p2",
+        "options" : [
+          "Store expiry per entry; on get, treat expired as a miss and delete",
+          "Run a background sweep every few seconds; get trusts what remains",
+          "Reset an entry's expiry each time get touches it, then return it",
+          "Evict by earliest expiry instead of recency; drop the LRU list"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Add a TTL",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Linked List",
+    "title" : "Artwork LRU Cache",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "[[0,10],[5,12],[20,25],[24,30],[40,41]]",
+    "companySurge" : "NETFLIX_SURGE",
+    "correctIndex" : 0,
+    "description" : "A viewer's playback sessions are half-open minute ranges [start, end). Overlapping replays count once. How many unique minutes were watched?",
+    "difficulty" : "medium",
+    "explanation" : "Sort by start and merge overlaps: [0,12), [20,30), [40,41), giving 12 + 10 + 1 = 23. Adding the raw lengths double-counts overlaps and gives 29. Treating the ranges as closed gives 26.",
+    "id" : "netflix_unique_watch_time",
+    "options" : [
+      "23",
+      "29",
+      "26",
+      "22"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Sessions now arrive live, out of order, with unbounded millisecond timestamps. After each insert, report total unique watch time in about O(log n) amortized.",
+        "explanation" : "A sorted map such as a TreeMap finds the neighbors that overlap the new session. Each merged interval is removed only once, so inserts are amortized O(log n), and the total changes by the newly covered length. Merging only with the latest arrival misses overlaps when sessions arrive out of order, and a heap can't find the neighbors either.",
+        "id" : "netflix_unique_watch_time_p2",
+        "options" : [
+          "Sorted map by start; merge overlapping neighbors, update a running total",
+          "Append each session, then re-sort and re-merge everything per insert",
+          "Merge each new session only with the most recently inserted one",
+          "Min-heap by start time; merge the new session with the heap's top"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Unsorted live stream",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Intervals",
+    "title" : "Unique Watch Minutes",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "DATABRICKS_SURGE",
+    "correctIndex" : 0,
+    "description" : "A Databricks scheduler can run batch jobs in hourly slots worth [6, 1, 2, 9, 4, 3] credits. Two adjacent slots can't both run. What is the maximum total?",
+    "difficulty" : "medium",
+    "explanation" : "With dp[i] = max(dp[i−1], dp[i−2] + v[i]), the best pick is 6 + 9 + 3 = 18. Taking every other slot gives 12 or 13, which misses that skipping two slots can pay off.",
+    "id" : "databricks_job_slot_picker",
+    "options" : [
+      "18",
+      "13",
+      "12",
+      "15"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The schedule is now a daily cycle: the last slot is adjacent to the first. Same values. What is the maximum total?",
+        "explanation" : "Solve the line twice, once without the last slot and once without the first, and take max(15, 13) = 15. The old answer, 18, uses 6 and 3, which are now adjacent.",
+        "id" : "databricks_job_slot_picker_p2",
+        "options" : [
+          "15",
+          "18",
+          "13",
+          "12"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Slots wrap around",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Dynamic Programming",
+    "title" : "Non-Adjacent Job Slots",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "DATABRICKS_SURGE",
+    "correctIndex" : 0,
+    "description" : "Databricks network ACLs use CIDR blocks like 10.1.0.0\/16. With addresses as 32-bit integers, which check correctly decides whether ip is in base\/p?",
+    "difficulty" : "medium",
+    "explanation" : "Membership means the top p bits match, which is exactly the masked comparison. String prefixes fail: \"10.10.4.7\" starts with \"10.1\" but isn't in 10.1.0.0\/16. The abs check also accepts addresses just below base.",
+    "id" : "databricks_cidr_rule_match",
+    "options" : [
+      "(ip & mask) == (base & mask), mask = top p bits set",
+      "ip's dotted string starts with base's string up to the prefix",
+      "(ip & base) == base on the 32-bit integer values",
+      "abs(ip − base) < 2^(32 − p) on the 32-bit integer values"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "You now have 50,000 CIDR rules, and each IP must get its most specific (longest prefix) match. Lookups must not scan every rule. What structure works?",
+        "explanation" : "Each trie level is one bit, so a lookup takes at most 32 steps, and the deepest rule passed is the longest match. Sorting by prefix length gives the right answer but scans O(R) rules per lookup. The nearest base below ip can be a block that doesn't contain it.",
+        "id" : "databricks_cidr_rule_match_p2",
+        "options" : [
+          "Binary trie on address bits; walk ≤ 32 levels, keep the last rule seen",
+          "Sort rules by prefix length descending; return the first match",
+          "Hash map from base address to rule; look up the IP directly",
+          "Binary search sorted base addresses; take the nearest one below"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Thousands of rules",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Bit Manipulation",
+    "title" : "IP Rule Matching",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "GOOGLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "In a Google MapReduce job processing 10 Terabytes of web search log entries, key distribution is highly skewed (e.g. 'wikipedia' occurs 1,000,000x more than rare keywords). The Reducer processing 'wikipedia' becomes a straggler. How do you re-architect key distribution?",
+    "difficulty" : "hard",
+    "explanation" : "Every record for one key goes to one reducer no matter how many reducers or which partitioning scheme you use. Salting splits the hot key into K keys spread over K reducers, and a cheap second pass merges them. Speculative re-runs help slow machines, not slow data.",
+    "id" : "google_surge_1",
+    "options" : [
+      "Salt hot keys with a random suffix 0..K-1, reduce, then merge the K partial results",
+      "Increase the number of reducers",
+      "Range-partition keys instead of hash-partitioning them",
+      "Speculatively re-run the straggling reducer on another machine"
+    ],
+    "parts" : [
+      {
+        "code" : "\/\/ Heavy Hitters online streaming algorithm\nfunc processStream(keys: Stream<String>) -> Set<String>",
+        "correctIndex" : 0,
+        "description" : "INTERVIEWER FOLLOW-UP: Hardcoding 'wikipedia' as the hot key doesn't scale. How can each mapper find the top hot keys online, in small fixed memory, as billions of keys stream through?",
+        "explanation" : "Count-Min Sketch estimates each key's frequency in fixed memory (it only ever over-counts), and a size-k min-heap keeps the current heavy hitters. An exact map grows with the number of distinct keys, HyperLogLog counts distinct items rather than frequency, and a Bloom filter can't count at all.",
+        "id" : "google_surge_1_p2",
+        "options" : [
+          "Count-Min Sketch for frequencies plus a min-heap of the top k",
+          "An exact hash map of counts, flushed every minute",
+          "A HyperLogLog sketch per key",
+          "A Bloom filter that flags keys seen more than once"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Identifying Hot Keys Automatically",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Divide and Conquer",
+    "title" : "Google MapReduce Distributed Key Partitioning",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "def invertTree(root):\n    if not root:\n        return None\n    root.left, root.right = invertTree(root.right), invertTree(root.left)\n    return root",
+    "companySurge" : "GOOGLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Given the root of the binary tree shown below, you need to invert the tree (swap every node's left and right subtrees recursively). What will the level-order traversal of the inverted tree be?",
+    "diagramType" : "binary_tree",
+    "difficulty" : "easy",
+    "explanation" : "Inverting swaps children at each level: 2 and 7 swap positions -> [4, 7, 2]. Then 7's children become 9 and 6, and 2's children become 3 and 1, producing [4, 7, 2, 9, 6, 3, 1].",
+    "id" : "google_tree_invert",
+    "options" : [
+      "[4, 7, 2, 9, 6, 3, 1]",
+      "[4, 2, 7, 3, 1, 9, 6]",
+      "[4, 7, 2, 6, 9, 1, 3]",
+      "[4, 1, 9, 2, 7, 3, 6]"
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Google: Invert Binary Tree",
+    "treeNodes" : [
+      4,
+      2,
+      7,
+      1,
+      3,
+      6,
+      9
+    ],
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "11000\n11010\n00100\n00011",
+    "companySurge" : "GOOGLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Google Maps marks land as 1 and water as 0. Cells connect only up, down, left, and right. How many islands does this grid contain?",
+    "difficulty" : "medium",
+    "explanation" : "Flood-fill from each unvisited 1 to find the islands: the top-left 2×2 block, the single cell at (1,3), the single cell at (2,2), and the pair at the bottom right. Counting diagonal neighbors would join everything into 1 island, which the problem rules out.",
+    "id" : "google_number_of_islands",
+    "options" : [
+      "4 islands",
+      "1 island",
+      "3 islands",
+      "5 islands"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The grid starts as all water. You get k operations, each turning one cell into land. After each one, report the island count. A grid-wide DFS per operation is too slow.",
+        "explanation" : "Union-Find adds 1 for the new cell and subtracts 1 only when a union actually merges two different sets, about O(α) per operation. Subtracting once per land neighbor over-counts when two neighbors already belong to the same island. A grid-wide rerun per operation costs O(k·mn).",
+        "id" : "google_number_of_islands_p2",
+        "options" : [
+          "Union-Find: make the cell a new set, union with land neighbors",
+          "Add 1 per new cell and subtract 1 per adjacent land cell",
+          "BFS from the new cell only; add 1 if it touches no land",
+          "Rerun DFS over the whole grid after every operation"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Land added over time",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Count Map Islands",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "GOOGLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Google Cloud must split job runtimes between two identical machines so both finish at exactly a time. Which approach always decides this correctly?",
+    "difficulty" : "medium",
+    "explanation" : "The split exists exactly when some subset sums to total\/2, which is a boolean subset-sum DP. Greedy fails on [3,3,2,2,2]: it ends at 7 vs 5, but {3,3} and {2,2,2} both sum to 6. An even total is necessary but not sufficient.",
+    "id" : "google_partition_equal_subset",
+    "options" : [
+      "Subset-sum DP: can some subset reach total\/2? O(n·sum)",
+      "Sort descending; give each job to the currently lighter machine",
+      "Sort, then two pointers from both ends balancing the two sums",
+      "Return true whenever the total runtime is an even number"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "You compress the DP to one boolean array dp[0..target]. For each job x, you set dp[j] |= dp[j − x]. The interviewer asks why j must loop from target down to x.",
+        "explanation" : "Looping upward reads values the same job has already updated, so a job can be counted more than once. With [1,2,5] (target 4), an upward loop reaches 4 as 2+2 and wrongly returns true. Duplicates have nothing to do with it, since the bug is reusing one job.",
+        "id" : "google_partition_equal_subset_p2",
+        "options" : [
+          "Descending keeps dp[j − x] from the previous job, so each job is used once",
+          "Either direction works; descending only improves cache locality",
+          "Descending matters only when the input has duplicate runtimes",
+          "Descending lets the loop exit early once dp[target] is true"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: 1-D DP direction",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Dynamic Programming",
+    "title" : "Balance Two Machines",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "def isValidBST(root):\n    def validate(node, low=float('-inf'), high=float('inf')):\n        if not node:\n            return True\n        if not (low < node.val < high):\n            return False\n        return validate(node.left, low, node.val) and validate(node.right, node.val, high)\n    return validate(root)",
+    "companySurge" : "MICROSOFT_SURGE",
+    "correctIndex" : 0,
+    "description" : "Examine the binary tree in the diagram. Is this a valid Binary Search Tree (where every node's left subtree contains only values strictly less, and right subtree strictly greater)?",
+    "diagramType" : "binary_tree",
+    "difficulty" : "medium",
+    "explanation" : "Every node in 5's right subtree must be greater than 5, and 4 (and 3) aren't. Checking only parent-child pairs misses this, which is why the solution passes a (low, high) range down the tree. Balance has nothing to do with BST validity. An in-order traversal gives 1, 5, 3, 4, 6, which isn't sorted.",
+    "id" : "msft_tree_validate",
+    "options" : [
+      "Invalid: 4 is in 5's right subtree but is smaller than 5",
+      "Valid: every node is correctly ordered relative to its own children",
+      "Invalid: node 1 is a leaf, so the tree isn't balanced",
+      "Valid: 3 < 4 < 6, so the right subtree is a valid BST"
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Microsoft: Validate Binary Search Tree",
+    "treeNodes" : [
+      5,
+      1,
+      4,
+      null,
+      null,
+      3,
+      6
+    ],
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "MICROSOFT_SURGE",
+    "correctIndex" : 0,
+    "description" : "Each thread waits on at most one lock, and each lock is held by one thread. Given the wait-for relationships, detect whether the system is deadlocked.",
+    "difficulty" : "hard",
+    "explanation" : "A deadlock is exactly a cycle of threads each waiting on the next, and DFS finds a cycle when it reaches a gray (in-progress) node, in O(V + E). Several waiters on one lock is normal contention, reachability isn't a cycle, and lock ordering is a prevention rule, not a detection method.",
+    "id" : "msft_deadlock",
+    "options" : [
+      "Build a wait-for graph and look for a cycle with DFS (white\/gray\/black coloring)",
+      "Check whether any lock has more than one waiting thread",
+      "Run BFS from each thread and check that it reaches every other thread",
+      "Sort threads by ID and check for out-of-order lock acquisition"
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Deadlock Detection",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "MICROSOFT_SURGE",
+    "correctIndex" : 0,
+    "description" : "Azure telemetry streams request latencies. Support addNum(x) and findMedian(). Which design gives O(log n) add and O(1) median?",
+    "difficulty" : "hard",
+    "explanation" : "With the two halves split by value and kept within one element in size, the median is at one or both heap tops. Binary search finds the insert spot in O(log n), but shifting elements makes array insertion O(n). Splitting by arrival order says nothing about which values sit in the middle.",
+    "id" : "microsoft_median_stream",
+    "options" : [
+      "Max-heap for the lower half, min-heap for the upper half, balanced",
+      "One min-heap; pop half the elements to read the median, then restore",
+      "Sorted array with binary-search insertion; read the middle index",
+      "Two heaps split by arrival order: first half and second half"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now every latency is an integer from 0 to 100 ms. Can you beat the two-heap design?",
+        "explanation" : "With 101 possible values, add is an O(1) increment and the median is a scan of at most 101 buckets, which is constant time. The value range lets you beat the comparison-based bound. Bucket counts aren't sorted, so binary search on them is meaningless, and a mean is not a median.",
+        "id" : "microsoft_median_stream_p2",
+        "options" : [
+          "Count array of 101 buckets; walk cumulative counts to the median",
+          "No: two heaps remain optimal regardless of the value range",
+          "Track a running mean; with bounded integers it equals the median",
+          "Count array, then binary search it, since bucket counts are sorted"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Bounded integer values",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Heap \/ Priority Queue",
+    "title" : "Streaming Latency Median",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "MICROSOFT_SURGE",
+    "correctIndex" : 0,
+    "description" : "A Microsoft log tokenizer needs the longest substring with at most k distinct characters. For s = \"abcbbcaddda\" and k = 2, what is the length?",
+    "difficulty" : "medium",
+    "explanation" : "Grow the window to the right, and when it holds k+1 distinct characters, shrink from the left until it is back to k. The best windows are \"bcbbc\" and \"addda\", both length 5. The answer 7 (\"abcbbca\") is the k = 3 result.",
+    "id" : "microsoft_longest_k_distinct",
+    "options" : [
+      "5",
+      "4",
+      "6",
+      "7"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The characters now arrive as a stream, so you can't revisit s[left]. You may store only O(k) state and must still report the best length.",
+        "explanation" : "The character with the earliest last index is the one to drop, and the new left edge is that index + 1. You can compute the length from indices without storing the string. Evicting the character seen first ignores later occurrences, and resetting at the current character discards valid characters still in the window.",
+        "id" : "microsoft_longest_k_distinct_p2",
+        "options" : [
+          "Store each char's last index; on k+1 distinct, evict the smallest",
+          "Store counts only; on k+1 distinct, evict the char seen first overall",
+          "Reset the window to start at the current char on k+1 distinct",
+          "Store counts only; shrink by decrementing the newest char's count"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Stream with O(k) memory",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Sliding Window",
+    "title" : "Longest K-Distinct Run",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "OPENAI_SURGE",
+    "correctIndex" : 0,
+    "description" : "Standard self-attention computes $S = QK^T$ and $P = \\text{softmax}(S)$ before multiplying by $V$. At context length $N=32768$, writing the $N \\times N$ matrices to GPU HBM and reading them back makes attention memory-bandwidth bound. How does FlashAttention cut HBM traffic while still computing exact attention?",
+    "difficulty" : "hard",
+    "explanation" : "FlashAttention fuses the whole computation into one kernel: blocks of Q, K and V are loaded into SRAM, and a running max\/sum lets softmax be computed block by block, so S and P never touch HBM. The result is exact. Local windows and low-rank projections are approximations that change the model, and FP8 only shrinks a constant factor.",
+    "id" : "openai_surge_1",
+    "options" : [
+      "Tile Q, K, V into on-chip SRAM and use an online softmax, never writing the full N × N matrix to HBM",
+      "Let each token attend only to a local window of nearby tokens",
+      "Approximate K and V with low-rank projections along the sequence axis",
+      "Store S and P in FP8 to halve the bytes moved"
+    ],
+    "parts" : [
+      {
+        "code" : "\/\/ vLLM \/ PagedAttention Architecture\nclass PagedKVCacheManager {\n    \/\/ Allocates fixed-size blocks (e.g. 16 tokens\/block)\n}",
+        "correctIndex" : 0,
+        "description" : "INTERVIEWER FOLLOW-UP: Standard contiguous memory allocation for KV cache wastes up to 60-80% of VRAM due to internal fragmentation and over-allocation. What OS-inspired technique solves this?",
+        "explanation" : "PagedAttention (vLLM) treats KV memory like OS virtual memory: small fixed-size blocks are allocated on demand and found through a block table, so waste is limited to the last partial block and blocks can be shared between requests. Max-length preallocation is the source of the waste, regrowing copies are expensive, and quantization shrinks memory without fixing fragmentation.",
+        "id" : "openai_surge_1_p2",
+        "options" : [
+          "Split the KV cache into fixed-size blocks mapped through a per-request block table",
+          "Preallocate each request's KV cache at the maximum context length",
+          "Copy the KV cache into a larger contiguous buffer whenever it fills up",
+          "Quantize the KV cache to 4-bit"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: PagedAttention for KV Cache",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Divide and Conquer",
+    "title" : "FlashAttention GPU SRAM Tiling",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "OPENAI_SURGE",
+    "correctIndex" : 0,
+    "description" : "OpenAI tracks model config versions. set(key, value, t) arrives with increasing t per key. get(key, t) returns the value with the largest timestamp ≤ t, in O(log n). Which design works?",
+    "difficulty" : "medium",
+    "explanation" : "Appends keep each key's list sorted, so finding the last t ≤ query is an upper-bound search minus one. The first t ≥ query returns a future version, a classic off-by-one. Exact-match lookup misses queries that fall between versions, and a backward scan is O(n).",
+    "id" : "openai_time_versioned_kv",
+    "options" : [
+      "Map key → list of (t, value); binary search the last t ≤ query",
+      "Map key → list of (t, value); binary search the first t ≥ query",
+      "Map (key, t) → value; return the exact match or empty",
+      "Map key → list; scan backward from the newest entry each get"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Backfills now write versions with older timestamps, interleaved with normal writes. Writes and reads are both frequent. What changes?",
+        "explanation" : "A sorted map such as a TreeMap gives O(log n) inserts at any timestamp and an O(log n) floor lookup. Binary search on an unsorted list returns garbage, and re-sorting on every read costs O(n log n). Popping a heap destroys the data you need for later queries.",
+        "id" : "openai_time_versioned_kv_p2",
+        "options" : [
+          "Per-key balanced BST or sorted map; floor lookup by timestamp",
+          "Keep appending; binary search still works on the unsorted list",
+          "Re-sort the key's list on every get, then binary search it",
+          "Per-key max-heap by timestamp; pop until the top is ≤ t"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Out-of-order writes",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Binary Search",
+    "title" : "Versioned Config Store",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "A1 = B1 + C1\nB1 = C1 * 2\nC1 = 5\nD1 = A1 + B1",
+    "companySurge" : "OPENAI_SURGE",
+    "correctIndex" : 0,
+    "description" : "You build a spreadsheet engine: cells reference other cells (below). Before evaluating, you run DFS over references to reject circular formulas. Which cycle rule is correct?",
+    "difficulty" : "medium",
+    "explanation" : "Only a cell still on the current DFS path (visiting) closes a loop. Here D1 reaches B1 twice, through A1 and directly, which is a diamond, not a cycle, so a plain visited flag falsely rejects it. A self-reference check misses indirect loops like A1→B1→A1.",
+    "id" : "openai_spreadsheet_cycles",
+    "options" : [
+      "Mark cells visiting or done; reaching a visiting cell is a cycle",
+      "Mark cells visited; reaching any visited cell is a cycle",
+      "Flag a cycle only when a formula references its own cell",
+      "Flag a cycle when two or more cells reference the same cell"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The user edits C1. Recompute only the cells affected by the change, and make sure none of them reads a stale value.",
+        "explanation" : "With reverse edges you can collect A1, B1, and D1. Recomputing them in topological order guarantees every input is fresh, so B1 comes before A1. BFS order can compute A1 before B1 and read B1's old value, and direct dependents alone miss D1.",
+        "id" : "openai_spreadsheet_cycles_p2",
+        "options" : [
+          "Collect C1's transitive dependents; recompute them in topological order",
+          "Recompute only C1's direct dependents, A1 and B1",
+          "Recompute dependents in BFS discovery order starting from C1",
+          "Recompute every cell in the order the user first entered them"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Incremental recompute",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Spreadsheet Formula Cycles",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "ANTHROPIC_SURGE",
+    "correctIndex" : 0,
+    "description" : "Anthropic Claude supports Prompt Caching for large system prompts and context documents. When 10,000 users send requests sharing a common 50,000 token system prompt, how does the inference engine avoid re-computing attention for the prefix?",
+    "difficulty" : "hard",
+    "explanation" : "The expensive part is the prefix's attention keys and values. Storing them in a radix tree keyed by tokens lets any request sharing the prefix skip straight to its own new tokens. Response caching only helps identical prompts, a single embedding loses the per-token state attention needs, and batching still computes the prefix for every sequence.",
+    "id" : "anthropic_surge_1",
+    "options" : [
+      "Keep the prefix's KV cache in a radix tree keyed by token sequence and reuse it on a match",
+      "Cache the final response text keyed by a hash of the full prompt",
+      "Precompute one embedding vector for the system prompt and prepend it",
+      "Batch the 10,000 requests together so the prefix runs once per batch"
+    ],
+    "pattern" : "Trie",
+    "title" : "Claude Prompt Caching & Prefix Trees",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "ANTHROPIC_SURGE",
+    "correctIndex" : 0,
+    "description" : "A training corpus has 5 billion web documents. Find pairs that are near-duplicates (e.g. Jaccard similarity of word shingles above 0.8) without comparing all pairs.",
+    "difficulty" : "hard",
+    "explanation" : "MinHash compresses each document into a short signature whose agreement estimates Jaccard similarity, and LSH bands put similar signatures in the same buckets, so only candidates are compared. Exact hashes only catch identical copies, all pairs is ~10¹⁹ comparisons, and equal length says nothing about content.",
+    "id" : "anthropic_near_dupes",
+    "options" : [
+      "MinHash signatures with locality-sensitive hashing to bucket likely matches",
+      "Hash each full document and group identical hashes",
+      "Compare every pair's shingle sets in a distributed job",
+      "Sort documents by length and compare neighbors"
+    ],
+    "pattern" : "Hash Map",
+    "title" : "Near-Duplicate Documents",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "BLOOMBERG_SURGE",
+    "correctIndex" : 0,
+    "description" : "A Bloomberg ticker-hierarchy tree is a perfect binary tree. Set each node's next pointer to its right neighbor on a level, or null at the end. Which approach is correct?",
+    "difficulty" : "medium",
+    "explanation" : "Processing one level at a time puts same-level neighbors next to each other in the queue. Setting only left.next = right never links across parents, such as a left subtree's right child to its right cousin. In-order and post-order sequences mix levels.",
+    "id" : "bloomberg_next_right_pointers",
+    "options" : [
+      "Level-order BFS; within each level, link each node to the next",
+      "DFS setting node.left.next = node.right at every node, nothing more",
+      "In-order traversal, linking each node to the next node visited",
+      "Post-order traversal, linking each node to the next node visited"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now use O(1) extra space, and the recursion stack counts as space. How do you link the tree?",
+        "explanation" : "Once level L is linked, walk it as a linked list and set child.left.next = child.right and child.right.next = child.next.left. That links level L+1 with only a few pointers. One level of a perfect tree holds up to n\/2 nodes, so the queue isn't O(1), and recursion uses O(log n) stack.",
+        "id" : "bloomberg_next_right_pointers_p2",
+        "options" : [
+          "Walk each level via next pointers, wiring the level below as you go",
+          "BFS that caps the queue at one level, which counts as O(1) space",
+          "Recursive DFS, since a log-depth stack is effectively constant",
+          "Morris in-order traversal, threading right pointers temporarily"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: O(1) extra space",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Link Level Neighbors",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "0: [1, 2]\n1: [3, 4]\n2: [3]\n3: [4]\n4: []",
+    "companySurge" : "BLOOMBERG_SURGE",
+    "correctIndex" : 0,
+    "description" : "Bloomberg routes market data through a DAG (adjacency below). How many distinct paths go from node 0 to node 4?",
+    "difficulty" : "medium",
+    "explanation" : "Backtracking DFS finds 0→1→3→4, 0→1→4, and 0→2→3→4. The common bug is a global visited set: once node 3 is visited through 1, the path through 2 is skipped and you get 2.",
+    "id" : "bloomberg_count_dag_paths",
+    "options" : [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now you only need the number of paths, the DAG has 10^5 nodes, and counts can be astronomically large. What do you do?",
+        "explanation" : "Paths from u split by first edge, and a DAG has no cycles, so memoizing count(u) computes each node once (use big integers or a modulus). Enumerating paths is exponential. A bare visited flag throws away the counts that memoization is supposed to reuse.",
+        "id" : "bloomberg_count_dag_paths_p2",
+        "options" : [
+          "Memoize count(u) = sum of count(v) over u's edges: O(V + E)",
+          "Backtrack through every path, incrementing a counter at the target",
+          "BFS from 0, counting how many nodes can reach the target",
+          "Memoize a visited flag so each node is expanded only once"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Count only, huge DAG",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Backtracking",
+    "title" : "Count Feed Routes",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "\/\/ C++ Order Book Structure\nstruct Order {\n    uint64_t id;\n    uint32_t qty;\n    Order* prev;\n    Order* next;\n};",
+    "companySurge" : "CITADEL_SURGE",
+    "correctIndex" : 0,
+    "description" : "You are designing a sub-microsecond limit order book (LOB) matching engine in C++. To achieve zero GC pauses and deterministic L1 cache hits during high market volatility, how should price levels and limit orders be stored?",
+    "difficulty" : "hard",
+    "explanation" : "Prices move in fixed ticks within a bounded band, so a flat array gives O(1), cache-friendly access to any level. Orders come from a preallocated pool and are linked intrusively, so cancelling is an O(1) unlink with no allocation. std::map and heaps allocate on insert and cost O(log n); vector erase on cancel is O(n).",
+    "id" : "citadel_surge_1",
+    "options" : [
+      "Array of price levels indexed by tick, each holding an intrusive linked list of pooled orders",
+      "std::map<Price, std::deque<Order>> keyed by price",
+      "Two binary heaps of orders: max-heap for bids, min-heap for asks",
+      "std::unordered_map<Price, std::vector<Order>>"
+    ],
+    "pattern" : "Linked List",
+    "title" : "Citadel Order Book Matching Engine",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "def maxPathSum(root):\n    max_sum = float('-inf')\n    def gain(node):\n        nonlocal max_sum\n        if not node: return 0\n        left = max(gain(node.left), 0)\n        right = max(gain(node.right), 0)\n        max_sum = max(max_sum, node.val + left + right)\n        return node.val + max(left, right)\n    gain(root)\n    return max_sum",
+    "companySurge" : "CITADEL_SURGE",
+    "correctIndex" : 0,
+    "description" : "A path in a binary tree is any sequence of nodes where each pair of adjacent nodes has an edge connecting them. For the tree shown below containing negative asset returns, find the maximum path sum.",
+    "diagramType" : "binary_tree",
+    "difficulty" : "hard",
+    "explanation" : "The best path is 15 → 20 → 7 = 42. Going through the root (9 → −10 → 20 → 15) gives only 34 because −10 + 9 < 0, 20 → 15 alone is 35, and 41 is the sum of all nodes, which isn't a single path.",
+    "id" : "citadel_tree_max_path_sum",
+    "options" : [
+      "42",
+      "34",
+      "35",
+      "41"
+    ],
+    "pattern" : "Dynamic Programming",
+    "title" : "Citadel: Binary Tree Maximum Path Sum",
+    "treeNodes" : [
+      -10,
+      9,
+      20,
+      null,
+      null,
+      15,
+      7
+    ],
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "CITADEL_SURGE",
+    "correctIndex" : 0,
+    "description" : "Citadel gives daily prices [9, 3, 6, 10, 1, 4, 2]. You may buy once and sell once later. What is the maximum profit?",
+    "difficulty" : "easy",
+    "explanation" : "Track the lowest price so far and the best price − min. Buying at 3 and selling at 10 gives 7. The answer 9 uses max − min, but 1 comes after 10, and 10 is the multi-trade total.",
+    "id" : "citadel_single_trade_profit",
+    "options" : [
+      "7",
+      "9",
+      "10",
+      "3"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now you may trade any number of times, holding at most one share, but after selling you must wait one day before buying. Same prices. What is the maximum profit?",
+        "explanation" : "Use state DP with hold, sold, and rest per day. 3→10 = 7 wins, because 3→6 then 1→4 = 6 and the cooldown blocks buying at 6 again. 10 is the no-cooldown greedy sum.",
+        "id" : "citadel_single_trade_profit_p2",
+        "options" : [
+          "7",
+          "10",
+          "6",
+          "9"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Unlimited trades, cooldown",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Sliding Window",
+    "title" : "Best Single Trade",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "CITADEL_SURGE",
+    "correctIndex" : 0,
+    "description" : "Bar heights are [4, 1, 0, 3, 2, 5, 0, 2], each bar 1 unit wide. How many units of rain water are trapped?",
+    "difficulty" : "hard",
+    "explanation" : "Each cell holds min(maxLeft, maxRight) − height. That gives 3+4+1+2 before the 5 and 2 after it, for 12. Using only the left max gives 18, only the right max gives 17, and stopping at the tallest bar gives 10.",
+    "id" : "citadel_trapping_rain_water",
+    "options" : [
+      "12",
+      "10",
+      "18",
+      "17"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Drop the prefix and suffix max arrays. With two pointers and running leftMax and rightMax, which pointer do you move each step?",
+        "explanation" : "If leftMax < rightMax, the right side has a wall at least that tall, so the left cell's water is exactly leftMax − h. Moving the taller side instead computes water against a bound you don't know yet.",
+        "id" : "citadel_trapping_rain_water_p2",
+        "options" : [
+          "The side whose running max is smaller; that max bounds its water",
+          "The side at the taller bar, since taller bars trap more water",
+          "Both pointers every step, adding min(leftMax, rightMax) − height",
+          "Always the left pointer, subtracting heights from one global max"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: O(1) extra space",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Two Pointers",
+    "title" : "Trapped Rain Water",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "JANESTREET_SURGE",
+    "correctIndex" : 0,
+    "description" : "You have exchange rates between n currencies. Decide if some cycle of trades turns 1 unit into more than 1.",
+    "difficulty" : "hard",
+    "explanation" : "A product of rates above 1 is a sum of −log(rate) below 0, so arbitrage is exactly a negative cycle, which Bellman-Ford detects in O(V·E). Dijkstra is incorrect with negative weights, BFS checks one cycle per start rather than all of them, and the three largest rates may not form a cycle.",
+    "id" : "janestreet_arbitrage",
+    "options" : [
+      "Weight each edge −log(rate) and run Bellman-Ford; a negative cycle is an arbitrage",
+      "Run Dijkstra from each currency on −log(rate) weights",
+      "BFS from each currency and multiply rates along the first cycle found",
+      "Sort the rates and check whether the largest three multiply to more than 1"
+    ],
+    "pattern" : "Graph BFS \/ DFS",
+    "title" : "Currency Arbitrage",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "JANESTREET_SURGE",
+    "correctIndex" : 0,
+    "description" : "Trades stream past once and you don't know how many there will be. Keep one trade chosen uniformly at random, using O(1) memory.",
+    "difficulty" : "hard",
+    "explanation" : "With probability 1\/i, trade i is chosen, and it then survives every later trade j with probability (1 − 1\/j), which telescopes to exactly 1\/n for every trade. A fixed 1\/2 heavily favors recent trades, \"a random one at the end\" needs memory of all trades, and the smallest hash is only uniform for an ideal random hash, not a guarantee.",
+    "id" : "janestreet_reservoir",
+    "options" : [
+      "Reservoir sampling: replace the kept trade with the i-th trade with probability 1\/i",
+      "Keep each trade with probability 1\/2, replacing the kept one",
+      "Keep the first trade, then switch to a random one at the end",
+      "Hash each trade and keep the one with the smallest hash"
+    ],
+    "pattern" : "Math & Geometry",
+    "title" : "Sample a Stream",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "JANESTREET_SURGE",
+    "correctIndex" : 0,
+    "description" : "A Jane Street order tracker needs add(x), remove(x) for any present value, and max(), each in O(log n) amortized. Which design works?",
+    "difficulty" : "medium",
+    "explanation" : "remove(x) only increments a pending-deletion count. max() pops from the top while the top is marked deleted, and each element is popped at most once. Searching the heap array for x is O(n), and a single max variable can't recover the next max after the max is removed.",
+    "id" : "janestreet_multiset_max",
+    "options" : [
+      "Max-heap plus a pending-deletion count map; discard lazily at the top",
+      "Max-heap; remove by searching the heap array for x and deleting it",
+      "One variable holding the max, updated on each add and remove",
+      "Sorted array; binary search to find positions for insert and remove"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The trader now also needs min() with the same bounds. How do you extend the design?",
+        "explanation" : "Each heap discards lazily on its own schedule, so each needs its own deletion counts. With a shared map, the first heap to discard x consumes the count, and the other heap later returns a removed value. The last array slot of a heap is just some leaf, not necessarily the minimum.",
+        "id" : "janestreet_multiset_max_p2",
+        "options" : [
+          "Add a min-heap with its own pending-deletion map; push adds to both",
+          "Read the max-heap's last array element, which is always the minimum",
+          "Share one deletion map between heaps, clearing on the first discard",
+          "Track the min in a variable; rescan the heap after any removal"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Also support min()",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Heap \/ Priority Queue",
+    "title" : "Multiset With Max",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "       10\n      \/  \\\n     5    15\n    \/ \\\n   2   12",
+    "companySurge" : "JANESTREET_SURGE",
+    "correctIndex" : 0,
+    "description" : "A Jane Street price-level tree must be a strict BST (duplicates are invalid), like the one below. Which check validates any such tree correctly?",
+    "difficulty" : "medium",
+    "explanation" : "Bounds carry every ancestor's constraint down the tree. 12 passes the local check against 5 but breaks 10's left-subtree bound, and the level-sorted check also misses it. Using ≥ in the in-order check lets duplicates through.",
+    "id" : "janestreet_validate_bst",
+    "options" : [
+      "Recurse with (low, high) bounds; each node lies strictly inside",
+      "Check every node is above its left child and below its right child",
+      "In-order traversal, checking each value is ≥ the previous one",
+      "BFS, checking each level's values are sorted from left to right"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "The tree is a degenerate chain of 10^6 nodes. Use O(1) extra space, counting the stack. You may modify the tree temporarily but must restore it.",
+        "explanation" : "Morris traversal temporarily threads each predecessor's right pointer back to the current node and removes the thread later. It gives in-order order with O(1) extra space. An explicit stack is still O(h) = O(n) on a chain, and the bounds recursion makes two calls per node, so it isn't tail-recursive.",
+        "id" : "janestreet_validate_bst_p2",
+        "options" : [
+          "Morris in-order traversal, comparing each value to the previous one",
+          "Iterative in-order traversal with an explicit stack of ancestors",
+          "BFS carrying (node, low, high) tuples in a queue",
+          "Recursive bounds check, relying on tail-call optimization"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: O(1) space, 10^6 deep",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Validate Order Tree",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "\/\/ Hardware Interrupt Routine\nvoid __attribute__((interrupt)) handle_sensor_spi_isr() {\n    \/\/ What is safe to do here?\n}",
+    "companySurge" : "APPLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "On Apple Silicon hardware controllers, an Interrupt Service Routine (ISR) handles incoming sensor packets over SPI. Why is calling dynamic heap memory allocation (e.g. malloc or new) inside an ISR forbidden?",
+    "difficulty" : "hard",
+    "explanation" : "If the interrupt fires while the main code is inside malloc holding the allocator lock, the ISR blocks on that lock forever and deadlocks. Allocators also search free lists with no time bound, which breaks interrupt latency guarantees. ISRs should copy data into a preallocated ring buffer and defer the real work.",
+    "id" : "apple_surge_1",
+    "options" : [
+      "malloc may take a lock the interrupted code already holds, and its run time is unbounded",
+      "Interrupt context has a tiny stack that malloc's bookkeeping would overflow",
+      "Memory allocated in an ISR is freed automatically when the ISR returns",
+      "The heap lives in virtual memory, which is unmapped while interrupts are masked"
+    ],
+    "pattern" : "System Design",
+    "title" : "Apple Embedded Hardware ISR Buffer Safety",
+    "type" : "multiple_choice"
+  },
+  {
+    "code" : "def maxDepth(root):\n    if not root:\n        return 0\n    return max(maxDepth(root.left), maxDepth(root.right)) + 1",
+    "companySurge" : "APPLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Given the binary tree below representing an iOS view hierarchy, what is its maximum depth (the number of nodes along the longest path from root to leaf)?",
+    "diagramType" : "binary_tree",
+    "difficulty" : "easy",
+    "explanation" : "The longest root-to-leaf path is 3 → 20 → 15 (or 7), which has 3 nodes. 2 is what you get if you count edges instead of nodes, and 5 is the total node count. The recurrence is max(depth(left), depth(right)) + 1.",
+    "id" : "apple_tree_max_depth",
+    "options" : [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "pattern" : "Tree Traversal",
+    "title" : "Apple: Maximum Depth of Binary Tree",
+    "treeNodes" : [
+      3,
+      9,
+      20,
+      null,
+      null,
+      15,
+      7
+    ],
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "APPLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "An Apple Music up-next queue is a singly linked list. A bug may have looped it back on itself. Detect a cycle using O(1) extra memory.",
+    "difficulty" : "easy",
+    "explanation" : "Inside a cycle the gap between the pointers shrinks by one each step, so they must meet. With no cycle, fast reaches null. A hash set works but uses O(n) memory, and pointers moving at the same speed never close the gap.",
+    "id" : "apple_queue_cycle_detection",
+    "options" : [
+      "Slow pointer moves 1, fast moves 2; a cycle exists iff they meet",
+      "Store visited node addresses in a hash set; a repeat means a cycle",
+      "Two pointers both moving 1 step, started one node apart",
+      "A cycle exists iff some node's next pointer points to the head"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Now return the first node of the cycle, still in O(1) extra memory, so the bug can be traced.",
+        "explanation" : "If the cycle starts a steps from the head, the meeting point is also a steps (mod the cycle length) before the start. So two pointers moving one step at a time, from head and from the meeting point, meet at the cycle start. The meeting point is usually somewhere else in the cycle.",
+        "id" : "apple_queue_cycle_detection_p2",
+        "options" : [
+          "After they meet, move one pointer to head; step both by 1 until equal",
+          "Return the meeting point, since it is always the cycle's first node",
+          "After they meet, restart fast at head moving 2, slow moving 1",
+          "Measure cycle length L; the cycle starts L nodes from the head"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Find where the loop starts",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Linked List",
+    "title" : "Looping Playback Queue",
+    "type" : "multiple_choice"
+  },
+  {
+    "companySurge" : "APPLE_SURGE",
+    "correctIndex" : 0,
+    "description" : "Xcode must build frameworks after their dependencies. Net and UI need Core. Media needs Net and UI. App needs Media and UI. Which is a valid build order?",
+    "difficulty" : "medium",
+    "explanation" : "Kahn's algorithm builds Core first, then Net and UI once their in-degree is 0, then Media, then App. Every other option builds something before one of its dependencies: Media before Net, Media before UI, or Net before Core.",
+    "id" : "apple_framework_build_order",
+    "options" : [
+      "Core, Net, UI, Media, App",
+      "Core, UI, Media, Net, App",
+      "Core, Net, Media, UI, App",
+      "Net, Core, UI, Media, App"
+    ],
+    "parts" : [
+      {
+        "correctIndex" : 0,
+        "description" : "Each round, every framework whose dependencies are all built compiles in parallel. What is the minimum number of rounds?",
+        "explanation" : "Process Kahn's queue level by level: {Core}, {Net, UI}, {Media}, {App}. The round count equals the longest dependency chain, Core→Net→Media→App. Five rounds is the fully sequential build, which ignores the parallelism.",
+        "id" : "apple_framework_build_order_p2",
+        "options" : [
+          "4 rounds",
+          "5 rounds",
+          "3 rounds",
+          "2 rounds"
+        ],
+        "partNumber" : 2,
+        "title" : "Follow-up: Parallel build rounds",
+        "type" : "multiple_choice"
+      }
+    ],
+    "pattern" : "Topological Sort",
+    "title" : "Framework Build Order",
+    "type" : "multiple_choice"
+  }
+]

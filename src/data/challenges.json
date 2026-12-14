@@ -1,0 +1,984 @@
+{
+  "challenges": [
+    {
+      "id": "d01q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Grocery Bagger** — A cashier needs to find two items in a customer's basket whose prices add up exactly to the value on a gift card. The basket has `n` items. What's the most efficient approach?",
+      "options": [
+        "Sort the prices, then use binary search for each complement — O(n log n)",
+        "Use a hash map to store seen prices and check for each complement in one pass — O(n)",
+        "Use two nested loops to check every possible pair — O(n²)",
+        "Use a min-heap to always pick the two cheapest items — O(n log n)"
+      ],
+      "correct_index": 1,
+      "explanation": "A single-pass hash map approach: for each price, check if `target - price` exists in the map. If yes, you found the pair. If not, add the current price. This gives O(n) time and O(n) space.",
+      "pro_tip": "Whenever you need to find pairs or complements in an array, a hash map is almost always the answer. Think: 'Have I already seen the value I need?' as you scan.",
+      "pattern": "Hash Map",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d01q02",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The DJ's Playlist** — A DJ is streaming songs live and wants to find the longest stretch of consecutive tracks they can play without repeating any artist. Given a list of `n` artist names, which algorithmic pattern efficiently solves this?",
+      "options": ["Two Pointers", "Sliding Window", "Dynamic Programming", "Divide and Conquer"],
+      "correct_index": 1,
+      "explanation": "This is a classic 'Longest Substring Without Repeating Characters' problem. Use a sliding window with a Set to track unique elements. Expand the right boundary; when a duplicate is found, shrink from the left.",
+      "pro_tip": "Sliding Window is your go-to for 'longest/shortest subarray/substring with some constraint'. The window expands right and contracts left. Pair it with a hash set or hash map for O(1) lookups.",
+      "pattern": "Sliding Window",
+      "complexity": { "time": "O(n)", "space": "O(min(n, k))" }
+    },
+    {
+      "id": "d01q03",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Payload Authenticator** — A spacecraft's onboard computer has a sorted list of `n` authorized payload IDs and needs to quickly determine if a specific payload is registered. What's the optimal search approach?",
+      "options": [
+        "Linear search from the beginning — O(n)",
+        "Binary search on the sorted list — O(log n)",
+        "Build a hash set from the list, then check membership — O(n) setup + O(1) lookup",
+        "Sort the list first, then use linear search — O(n log n)"
+      ],
+      "correct_index": 1,
+      "explanation": "Since the list is already sorted, binary search is optimal: repeatedly halve the search space by comparing the target to the middle element. O(log n) time, O(1) space.",
+      "pro_tip": "If data is already sorted, always think binary search first. It's the 'free lunch' of algorithms — you get logarithmic time without extra space.",
+      "pattern": "Binary Search",
+      "complexity": { "time": "O(log n)", "space": "O(1)" }
+    },
+    {
+      "id": "d01q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Social Network** — A social media app needs to find if any connection path exists between two users in a network of `n` users and `m` friendships. Which approach efficiently determines reachability?",
+      "options": ["Sliding Window", "Breadth-First Search (BFS)", "Binary Search", "Greedy Algorithm"],
+      "correct_index": 1,
+      "explanation": "Model users as nodes and friendships as edges in a graph. BFS from one user explores all reachable nodes level by level. If the target user is visited, a path exists.",
+      "pro_tip": "For 'is there a path?' or 'shortest path in unweighted graph' problems, BFS is your default. DFS works for reachability too, but BFS guarantees shortest path.",
+      "pattern": "BFS / Graph Traversal",
+      "complexity": { "time": "O(n + m)", "space": "O(n)" }
+    },
+    {
+      "id": "d01q05",
+      "type": "complexity",
+      "difficulty": "hard",
+      "narrative": "**The Package Router** — A delivery service needs to find the shortest route to deliver a package through a city grid of `r` rows and `c` columns, where some intersections are blocked. Starting from the top-left, they must reach the bottom-right. The solution uses BFS on the grid. What is the time complexity?",
+      "options": ["O(r + c)", "O(r × c)", "O(r × c × log(r × c))", "O(2^(r+c))"],
+      "correct_index": 1,
+      "explanation": "BFS visits each cell at most once. In a grid of r rows and c columns, there are r×c total cells. Each cell is enqueued/dequeued once and has at most 4 neighbors to check.",
+      "pro_tip": "For grid BFS, the time complexity is always O(rows × cols) because you visit each cell once. Don't confuse this with Dijkstra's O(V log V) — BFS on an unweighted grid doesn't need a priority queue.",
+      "pattern": "BFS on Grid",
+      "complexity": { "time": "O(r × c)", "space": "O(r × c)" }
+    },
+    {
+      "id": "d02q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Bookmark Manager** — A user has a list of bookmarks and wants to reverse their order so the newest appears first. Given an array of `n` bookmarks, what's the most space-efficient way to reverse it in place?",
+      "options": [
+        "Create a new array and copy elements in reverse order — O(n) space",
+        "Use a stack: push all, then pop all — O(n) space",
+        "Use two pointers (start and end), swap and move inward — O(1) space",
+        "Recursively reverse halves and merge — O(log n) space"
+      ],
+      "correct_index": 2,
+      "explanation": "The two-pointer approach: place one pointer at the start and one at the end. Swap elements, then move both pointers inward. Repeat until they meet. O(n) time, O(1) extra space.",
+      "pro_tip": "Two pointers moving inward is the classic pattern for in-place array reversal and palindrome checking. Always ask: 'Can I work from both ends toward the middle?'",
+      "pattern": "Two Pointers",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d02q02",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Playlist Merger** — A music app needs to merge two already-sorted playlists (by song rating) into one sorted playlist. Each playlist has up to `n` songs. Which technique efficiently merges them?",
+      "options": ["Quick Sort", "Merge (Two Pointers)", "Heap Sort", "Radix Sort"],
+      "correct_index": 1,
+      "explanation": "Use two pointers, one for each sorted list. Compare the current elements, pick the smaller one, and advance that pointer. This is the 'merge' step of merge sort — O(n) time.",
+      "pro_tip": "Merging two sorted arrays is the foundation of merge sort. This same pattern applies to merging K sorted lists (use a min-heap for K-way merge), merging intervals, and more.",
+      "pattern": "Two Pointers / Merge",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d02q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Vault Cracker** — A thief must determine the minimum number of attempts needed to find which of `n` numbered vaults contains the treasure, where the vaults are numbered 1 to n. They can check any vault and will be told 'too low', 'too high', or 'correct'. What's the minimum worst-case attempts?",
+      "options": [
+        "n attempts (check every vault)",
+        "√n attempts (check every √n-th vault)",
+        "log₂(n) attempts (binary search)",
+        "n/2 attempts (check every other vault)"
+      ],
+      "correct_index": 2,
+      "explanation": "This is binary search. Each 'too low'/'too high' response eliminates half the remaining vaults. After log₂(n) checks, only one vault remains.",
+      "pro_tip": "Binary search doesn't just apply to sorted arrays — it works on any monotonic function. If you can define a condition that's false for values below the answer and true above, you can binary search it.",
+      "pattern": "Binary Search",
+      "complexity": { "time": "O(log n)", "space": "O(1)" }
+    },
+    {
+      "id": "d02q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Fever Tracker** — A hospital tracks patient temperatures every hour. A doctor wants to find the maximum temperature recorded in every consecutive 8-hour window across a 24-hour period. Which pattern optimally solves this?",
+      "options": ["Sliding Window with Deque", "Binary Search", "Divide and Conquer", "Backtracking"],
+      "correct_index": 0,
+      "explanation": "A sliding window of size 8, combined with a monotonic deque (double-ended queue), keeps track of the maximum in the current window. The deque maintains elements in decreasing order, removing elements that fall outside the window.",
+      "pro_tip": "For 'max/min in every window of size k', a monotonic deque gives O(n) total time instead of O(n×k). The deque stores indices, not values, and you remove from the front when they're out of the window.",
+      "pattern": "Sliding Window + Monotonic Deque",
+      "complexity": { "time": "O(n)", "space": "O(k)" }
+    },
+    {
+      "id": "d02q05",
+      "type": "complexity",
+      "difficulty": "hard",
+      "narrative": "**The Staircase Climber** — A person stands at the bottom of a staircase with `n` steps. They can climb 1 or 2 steps at a time. A solution uses dynamic programming with a bottom-up array to count the number of distinct ways to reach the top. What is the space complexity of the optimized solution?",
+      "options": ["O(n²)", "O(n)", "O(log n)", "O(1)"],
+      "correct_index": 3,
+      "explanation": "While a naive DP uses an O(n) array, the recurrence f(i) = f(i-1) + f(i-2) only depends on the last two values. You can optimize to O(1) space by keeping just two variables (like Fibonacci).",
+      "pro_tip": "When a DP recurrence only looks back a constant number of steps (1, 2, or k), you can optimize from O(n) space to O(1) by storing only the needed previous values. This is called 'rolling array' optimization.",
+      "pattern": "Dynamic Programming (Space Optimized)",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d03q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Autocomplete Engine** — A search engine stores `n` words and needs to quickly find all words that start with a given prefix of length `m`. Which data structure provides the most efficient prefix lookups?",
+      "options": [
+        "Sorted array with binary search",
+        "Hash map of all possible prefixes",
+        "Trie (prefix tree)",
+        "Balanced BST storing all words"
+      ],
+      "correct_index": 2,
+      "explanation": "A Trie is purpose-built for prefix operations. Traversing to the prefix node takes O(m) time, then you can enumerate all words below that node. No other structure matches this for prefix-heavy workloads.",
+      "pro_tip": "Tries shine for prefix search, autocomplete, and spell-check. If the problem mentions 'prefix', 'starts with', or 'dictionary', think Trie immediately. Trade-off: uses more memory than a hash map.",
+      "pattern": "Trie",
+      "complexity": { "time": "O(m)", "space": "O(alphabet × total_chars)" }
+    },
+    {
+      "id": "d03q02",
+      "type": "classify",
+      "difficulty": "hard",
+      "narrative": "**The Knapsack Packer** — A traveler has a backpack with weight capacity `W` and `n` items, each with a weight and value. They want to maximize total value without exceeding the weight limit. Each item can only be taken once. Which paradigm solves this optimally?",
+      "options": ["Greedy (sort by value/weight ratio)", "Dynamic Programming", "Divide and Conquer", "Sliding Window"],
+      "correct_index": 1,
+      "explanation": "The 0/1 Knapsack problem requires DP because greedy (sorting by ratio) doesn't guarantee optimal for indivisible items. Build a 2D table dp[i][w] = max value using first i items with capacity w.",
+      "pro_tip": "Greedy works for the FRACTIONAL knapsack (you can take partial items), but NOT for 0/1 knapsack. This is a classic trap — always check if items are divisible before choosing greedy vs DP.",
+      "pattern": "Dynamic Programming",
+      "complexity": { "time": "O(n × W)", "space": "O(n × W)" }
+    },
+    {
+      "id": "d03q03",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Task Scheduler** — An OS scheduler has `n` processes, each with a start time and end time. It needs to find the maximum number of non-overlapping processes it can run on a single CPU. What's the optimal strategy?",
+      "options": [
+        "Sort by duration (shortest first), greedily pick non-overlapping",
+        "Sort by end time (earliest first), greedily pick non-overlapping",
+        "Sort by start time (earliest first), greedily pick non-overlapping",
+        "Use dynamic programming on all possible subsets"
+      ],
+      "correct_index": 1,
+      "explanation": "Sort by end time, then greedily select the next process whose start time >= the last selected end time. This classic 'Activity Selection' problem is provably optimal with this greedy approach.",
+      "pro_tip": "For interval scheduling (maximize non-overlapping), sort by END time. For interval partitioning (minimize resources), sort by START time. Getting the sort key right is the whole problem.",
+      "pattern": "Greedy / Interval Scheduling",
+      "complexity": { "time": "O(n log n)", "space": "O(1)" }
+    },
+    {
+      "id": "d03q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Island Counter** — A satellite image is represented as a 2D grid of `1`s (land) and `0`s (water). An island is a group of horizontally or vertically connected `1`s. Count the total number of islands. Which approach works best?",
+      "options": ["Dynamic Programming", "DFS / Flood Fill", "Binary Search", "Union-Find"],
+      "correct_index": 1,
+      "explanation": "Iterate through the grid. When you find a '1', increment the island count and use DFS (or BFS) to mark all connected '1's as visited (flood fill). This prevents counting the same island twice.",
+      "pro_tip": "Graph traversal on grids: treat each cell as a node with up to 4 neighbors (up, down, left, right). DFS flood fill is the default pattern for 'count connected components' on grids. Union-Find also works but is overkill here.",
+      "pattern": "DFS / Flood Fill",
+      "complexity": { "time": "O(r × c)", "space": "O(r × c)" }
+    },
+    {
+      "id": "d03q05",
+      "type": "complexity",
+      "difficulty": "easy",
+      "narrative": "**The Stack Sorter** — A function processes `n` elements by pushing each onto a stack, then popping all elements at the end. Each push and pop is O(1). What's the total time complexity of processing all `n` elements?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+      "correct_index": 2,
+      "explanation": "Each element is pushed exactly once (O(1) × n = O(n)) and popped exactly once (O(1) × n = O(n)). Total: O(n) + O(n) = O(n). This is called amortized analysis.",
+      "pro_tip": "In amortized analysis, count total operations across the entire algorithm, not per-step worst case. If each element enters and exits a data structure exactly once, total work is O(n) regardless of individual operation costs.",
+      "pattern": "Amortized Analysis",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d04q01",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Meeting Planner** — A company has `n` meetings, each with a start and end time. Find the minimum number of conference rooms needed to host all meetings. What's the right approach?",
+      "options": [
+        "Sort meetings by start time, use a min-heap tracking end times of active meetings",
+        "Sort meetings by duration, assign rooms greedily",
+        "Use a 2D matrix of time slots × rooms",
+        "Binary search on the number of rooms"
+      ],
+      "correct_index": 0,
+      "explanation": "Sort by start time. Use a min-heap to track the earliest ending meeting. For each new meeting: if it starts after the earliest ending, reuse that room (pop + push). Otherwise, add a new room (push). Heap size = rooms needed.",
+      "pro_tip": "Min-heap + sorted intervals is the classic combo for 'minimum resources for overlapping events'. The heap size at any point tells you the current overlap depth.",
+      "pattern": "Heap + Greedy",
+      "complexity": { "time": "O(n log n)", "space": "O(n)" }
+    },
+    {
+      "id": "d04q02",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Balanced Brackets** — A code editor needs to verify that every opening bracket `(`, `{`, `[` has a matching closing bracket in the correct order. Given a string of `n` characters, which data structure is the natural fit?",
+      "options": ["Queue", "Stack", "Hash Map", "Linked List"],
+      "correct_index": 1,
+      "explanation": "A stack enforces LIFO (Last In, First Out) order, which matches the nesting structure of brackets. Push opening brackets, pop on closing brackets, and verify the match. If the stack is empty at the end, the string is valid.",
+      "pro_tip": "Stack = nested structure. If a problem involves matching pairs with nesting (brackets, HTML tags, function calls), a stack is the immediate choice. Also great for 'next greater element' patterns.",
+      "pattern": "Stack",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d04q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Cheapest Flight** — An airline network has `n` cities and `m` routes with ticket prices. A passenger wants the cheapest flight from city A to city B with at most `k` layovers. Which algorithm handles the stop constraint?",
+      "options": [
+        "Dijkstra's algorithm (no modifications needed)",
+        "Bellman-Ford run for exactly k+1 iterations",
+        "BFS with a priority queue",
+        "Floyd-Warshall shortest path for all pairs"
+      ],
+      "correct_index": 1,
+      "explanation": "Bellman-Ford naturally processes paths by number of edges. Running exactly k+1 iterations finds shortest paths using at most k+1 edges (k layovers). Standard Dijkstra ignores the stop constraint.",
+      "pro_tip": "When shortest path has an additional constraint (max stops, max cost, etc.), Bellman-Ford's edge-iteration approach or modified BFS/DP is usually better than Dijkstra. The constraint adds a 'dimension' to your state.",
+      "pattern": "Bellman-Ford / Modified BFS",
+      "complexity": { "time": "O(k × m)", "space": "O(n)" }
+    },
+    {
+      "id": "d04q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Thermostat** — A smart home system records indoor temperature every minute for `n` minutes. The user wants to find the first moment where the temperature exceeds a threshold, given that once crossed, it stays above. Which search technique exploits this property?",
+      "options": ["Linear Scan", "Binary Search", "Interpolation Search", "Exponential Search"],
+      "correct_index": 1,
+      "explanation": "Since the 'above threshold' property is monotonic (once true, stays true), binary search finds the transition point in O(log n). Check the midpoint: if below threshold, search right; if above, search left to find the first crossing.",
+      "pro_tip": "Binary search works on any monotonic predicate, not just sorted arrays. If you can define a boolean function that flips from false to true (or vice versa), you can binary search the flip point.",
+      "pattern": "Binary Search on Predicate",
+      "complexity": { "time": "O(log n)", "space": "O(1)" }
+    },
+    {
+      "id": "d04q05",
+      "type": "complexity",
+      "difficulty": "medium",
+      "narrative": "**The Recursive Painter** — An artist divides a canvas in half, paints each half, then divides each half in half again, recursively, until reaching single-pixel regions. At each level, the painting work is proportional to the number of pixels at that level. If the canvas has `n` pixels, what's the total time complexity?",
+      "options": ["O(n)", "O(n log n)", "O(n²)", "O(2^n)"],
+      "correct_index": 1,
+      "explanation": "This is the recurrence T(n) = 2T(n/2) + O(n), which is the same as merge sort. By the Master Theorem (case 2), this resolves to O(n log n). There are log n levels, each doing O(n) total work.",
+      "pro_tip": "Master Theorem quick reference: T(n) = aT(n/b) + O(n^d). If d < log_b(a): O(n^log_b(a)). If d = log_b(a): O(n^d log n). If d > log_b(a): O(n^d). Memorize this — it covers most divide-and-conquer recurrences.",
+      "pattern": "Divide and Conquer / Master Theorem",
+      "complexity": { "time": "O(n log n)", "space": "O(log n)" }
+    },
+    {
+      "id": "d05q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Undo Button** — A text editor needs to support undo (go back) and redo (go forward) operations. What data structure combination best supports this?",
+      "options": [
+        "Two queues (one for undo, one for redo)",
+        "Two stacks (one for undo, one for redo)",
+        "A doubly linked list with a current pointer",
+        "A single stack with a position counter"
+      ],
+      "correct_index": 1,
+      "explanation": "Two stacks: the undo stack holds past states, the redo stack holds undone states. On edit: push to undo stack, clear redo stack. On undo: pop from undo, push to redo. On redo: pop from redo, push to undo.",
+      "pro_tip": "The two-stack pattern appears everywhere: undo/redo, browser back/forward, and even implementing a queue with two stacks. If you need to reverse the flow of a LIFO structure, add a second stack.",
+      "pattern": "Two Stacks",
+      "complexity": { "time": "O(1) per operation", "space": "O(n)" }
+    },
+    {
+      "id": "d05q02",
+      "type": "classify",
+      "difficulty": "hard",
+      "narrative": "**The Gene Matcher** — A bioinformatics tool needs to find the minimum number of single-character edits (insertions, deletions, replacements) to transform one DNA sequence into another. Sequences have lengths `m` and `n`. Which paradigm is required?",
+      "options": ["Greedy", "Dynamic Programming", "Divide and Conquer", "Two Pointers"],
+      "correct_index": 1,
+      "explanation": "This is the Edit Distance (Levenshtein Distance) problem. Build a 2D DP table where dp[i][j] = min edits to match first i chars of seq1 with first j chars of seq2. Each cell considers insert, delete, or replace.",
+      "pro_tip": "Edit distance is a foundational DP problem. The recurrence has 3 choices per cell (insert/delete/replace), making greedy impossible since local choices can lead to globally suboptimal results. Similar pattern: LCS (Longest Common Subsequence).",
+      "pattern": "Dynamic Programming (2D)",
+      "complexity": { "time": "O(m × n)", "space": "O(m × n)" }
+    },
+    {
+      "id": "d05q03",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Stock Trader** — A day trader has daily stock prices for `n` days as an array. They can buy once and sell once (buy before sell). How do they maximize profit?",
+      "options": [
+        "Check every pair (buy day, sell day) where sell > buy — O(n²)",
+        "Sort prices and take difference between max and min — O(n log n)",
+        "Track the minimum price so far, compute max profit at each step — O(n)",
+        "Use dynamic programming with a 2D state table — O(n²)"
+      ],
+      "correct_index": 2,
+      "explanation": "Single pass: maintain `min_price_so_far`. At each day, `potential_profit = price - min_price_so_far`. Update `max_profit` if higher. Update `min_price_so_far` if current price is lower. O(n) time, O(1) space.",
+      "pro_tip": "This is a sneaky problem — it looks like it needs DP but a simple one-pass greedy works because buying must happen before selling. Track the running minimum and compare against current price.",
+      "pattern": "Greedy / One Pass",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d05q04",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Emergency Room** — Patients arrive at an ER with different severity levels (1=critical, 5=minor). The next patient treated should always be the most critical one waiting, regardless of arrival order. Which data structure handles this?",
+      "options": ["Queue (FIFO)", "Stack (LIFO)", "Priority Queue / Min-Heap", "Linked List"],
+      "correct_index": 2,
+      "explanation": "A min-heap (priority queue) always gives you the element with the highest priority (lowest severity number) in O(log n) time. Insert and extract-min are both O(log n).",
+      "pro_tip": "Priority Queue / Heap is the answer whenever processing order differs from arrival order and depends on some priority value. Common uses: task scheduling, Dijkstra's algorithm, K-th largest element, merge K sorted lists.",
+      "pattern": "Heap / Priority Queue",
+      "complexity": { "time": "O(log n) per operation", "space": "O(n)" }
+    },
+    {
+      "id": "d05q05",
+      "type": "complexity",
+      "difficulty": "hard",
+      "narrative": "**The Subset Generator** — A function generates all possible subsets of a set with `n` elements (the power set). How many subsets exist, and what's the time complexity to enumerate them all?",
+      "options": ["O(n!)", "O(2^n)", "O(n × 2^n)", "O(n²)"],
+      "correct_index": 2,
+      "explanation": "There are 2^n subsets (each element is either included or not). Generating each subset requires O(n) work to copy/construct it. Total: O(n × 2^n). This is inherently exponential — no optimization can avoid it.",
+      "pro_tip": "Power set problems are always O(n × 2^n) minimum. For n > 20, consider if you really need all subsets or if DP/pruning can avoid full enumeration. Bitmask DP over subsets is a common technique for small n.",
+      "pattern": "Backtracking / Bit Manipulation",
+      "complexity": { "time": "O(n × 2^n)", "space": "O(n × 2^n)" }
+    },
+    {
+      "id": "d06q01",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Frequency Counter** — Given a stream of `n` events, find the `k` most frequently occurring event types. What's the most efficient approach when `k << n`?",
+      "options": [
+        "Sort all events by frequency, take top k — O(n log n)",
+        "Use a hash map for counts, then a min-heap of size k — O(n log k)",
+        "Use a hash map for counts, then sort the map — O(n log n)",
+        "Use a balanced BST to maintain sorted frequencies — O(n log n)"
+      ],
+      "correct_index": 1,
+      "explanation": "Count frequencies with a hash map (O(n)), then use a min-heap of size k. For each element, push to heap; if size exceeds k, pop the minimum. Final heap contains the k most frequent. Total: O(n log k).",
+      "pro_tip": "For 'top K' problems, a min-heap of size k is the standard trick. It's better than sorting when k << n. Alternatively, bucket sort by frequency gives O(n) but uses more space.",
+      "pattern": "Hash Map + Heap",
+      "complexity": { "time": "O(n log k)", "space": "O(n)" }
+    },
+    {
+      "id": "d06q02",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Maze Solver** — A robot must find the shortest path through a maze (2D grid) from entrance to exit, moving only through open cells. All moves cost the same. Which algorithm guarantees the shortest path?",
+      "options": ["Depth-First Search", "Breadth-First Search", "A* Search", "Dijkstra's Algorithm"],
+      "correct_index": 1,
+      "explanation": "For unweighted grids/graphs, BFS naturally finds the shortest path because it explores all nodes at distance d before any at distance d+1. DFS may find a path but not the shortest. Dijkstra and A* are overkill for uniform costs.",
+      "pro_tip": "BFS = shortest path in unweighted graphs. Dijkstra = shortest path with non-negative weights. Bellman-Ford = shortest path with negative weights. A* = Dijkstra + heuristic for faster convergence. Match the algorithm to the weight type.",
+      "pattern": "BFS",
+      "complexity": { "time": "O(r × c)", "space": "O(r × c)" }
+    },
+    {
+      "id": "d06q03",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Anagram Detector** — Given two strings of lengths `m` and `n`, determine if they are anagrams (contain exactly the same characters in any order). What's the most efficient approach?",
+      "options": [
+        "Sort both strings and compare — O(n log n)",
+        "Count character frequencies in both and compare counts — O(n)",
+        "Generate all permutations of one string and check — O(n!)",
+        "Use two nested loops to match characters — O(n²)"
+      ],
+      "correct_index": 1,
+      "explanation": "Build a frequency map (or array of 26 for lowercase letters) for each string in O(n). Compare the maps — if identical, they're anagrams. O(n) time, O(1) space (fixed 26-char alphabet).",
+      "pro_tip": "Character frequency counting is the backbone of anagram, permutation, and 'rearrangement' problems. For lowercase English, a fixed array of size 26 is faster than a hash map. The space is O(1) since the alphabet is constant.",
+      "pattern": "Frequency Counting",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d06q04",
+      "type": "classify",
+      "difficulty": "hard",
+      "narrative": "**The Course Planner** — A university has `n` courses, some of which have prerequisites (e.g., 'take Calculus I before Calculus II'). Find a valid order to take all courses, or determine that it's impossible (circular dependency). Which approach solves this?",
+      "options": ["Topological Sort", "Binary Search", "Dynamic Programming", "Greedy (by difficulty)"],
+      "correct_index": 0,
+      "explanation": "Model courses as nodes and prerequisites as directed edges. Topological sort (using Kahn's algorithm with BFS or DFS-based ordering) gives a valid ordering. If the sorted result has fewer than n courses, a cycle exists.",
+      "pro_tip": "Topological sort = ordering of a DAG where every edge u→v has u before v. Two implementations: (1) Kahn's BFS with in-degree tracking, (2) DFS with post-order reversal. Kahn's is usually easier to implement and also detects cycles.",
+      "pattern": "Topological Sort",
+      "complexity": { "time": "O(n + m)", "space": "O(n + m)" }
+    },
+    {
+      "id": "d06q05",
+      "type": "complexity",
+      "difficulty": "medium",
+      "narrative": "**The Hash Collision** — A hash table stores `n` elements with a good hash function (uniform distribution). On average, what's the time complexity for insertion, lookup, and deletion?",
+      "options": ["O(1) amortized", "O(log n)", "O(n)", "O(√n)"],
+      "correct_index": 0,
+      "explanation": "With a good hash function and load factor < 1, collisions are rare. Average case: O(1) for all operations. Worst case (all elements hash to same bucket): O(n). Amortized over n operations with resizing: O(1) per operation.",
+      "pro_tip": "Hash table gotchas: (1) Worst case is O(n) per operation. (2) Resizing costs O(n) but happens infrequently enough that amortized cost is O(1). (3) In interviews, always clarify: 'Are we analyzing average or worst case?'",
+      "pattern": "Hash Table Analysis",
+      "complexity": { "time": "O(1) amortized", "space": "O(n)" }
+    },
+    {
+      "id": "d07q01",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Rain Collector** — Given `n` vertical bars of varying heights (like a bar chart), calculate how much rainwater can be trapped between them after it rains. What's the optimal approach?",
+      "options": [
+        "For each bar, find the max height to its left and right, compute trapped water — O(n²)",
+        "Precompute left-max and right-max arrays, then one pass — O(n) time, O(n) space",
+        "Use a stack to track descending bars — O(n) time, O(n) space",
+        "Use two pointers from both ends, tracking max heights — O(n) time, O(1) space"
+      ],
+      "correct_index": 3,
+      "explanation": "Two pointers (left and right) with tracked left_max and right_max. Water at each position = min(left_max, right_max) - height. Move the pointer with the smaller max inward. O(n) time, O(1) space — best possible.",
+      "pro_tip": "The Two Pointer approach for Trapping Rain Water is a classic space optimization. The key insight: you only need the smaller of left_max and right_max to compute water at a position, and the smaller side is 'safe' to process.",
+      "pattern": "Two Pointers",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d07q02",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Mirror Check** — A function needs to determine if a given string reads the same forwards and backwards (palindrome). It should handle uppercase, lowercase, and ignore non-alphanumeric characters. Which technique is most natural?",
+      "options": ["Stack", "Two Pointers", "Sliding Window", "Recursion"],
+      "correct_index": 1,
+      "explanation": "Two pointers: one at the start, one at the end. Skip non-alphanumeric characters, compare lowercase versions, move inward. If all pairs match, it's a palindrome. O(n) time, O(1) space.",
+      "pro_tip": "Palindrome problems almost always start with the two-pointer approach. For more complex variants (longest palindromic substring), use 'expand around center' — which is just two pointers moving outward from each center.",
+      "pattern": "Two Pointers",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d07q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Sensor Network Zones** — A smart city initiative divides `n` sensor nodes (represented as points) into `k` clusters, assigning a data hub to each cluster center. They want to minimize total latency distance. If they use a graph-based approach to connect all points with minimum total edge weight, which algorithm applies?",
+      "options": [
+        "Kruskal's Minimum Spanning Tree",
+        "Dijkstra's Shortest Path",
+        "Floyd-Warshall All-Pairs",
+        "Bellman-Ford Shortest Path"
+      ],
+      "correct_index": 0,
+      "explanation": "Build an MST connecting all points. An MST connects all nodes with minimum total edge weight. To get k clusters, remove the k-1 most expensive edges from the MST. Kruskal's greedily adds edges by weight using Union-Find.",
+      "pro_tip": "Kruskal's MST + removing edges = clustering. Sort edges by weight, add them using Union-Find to avoid cycles. Time: O(E log E). Prim's MST is better for dense graphs (adjacency matrix), Kruskal's for sparse (edge list).",
+      "pattern": "Minimum Spanning Tree",
+      "complexity": { "time": "O(E log E)", "space": "O(V + E)" }
+    },
+    {
+      "id": "d07q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Candy Distributor** — Children are standing in a line, each with a rating. Each child gets at least one candy. Children with a higher rating than their neighbor must get more candies. Find the minimum total candies needed. Which approach works?",
+      "options": ["Dynamic Programming", "Greedy (Two-Pass)", "Backtracking", "Divide and Conquer"],
+      "correct_index": 1,
+      "explanation": "Two passes: (1) Left to right — if a child has a higher rating than their left neighbor, give them one more candy. (2) Right to left — if a child has a higher rating than their right neighbor, ensure they have more. Take the max of both passes.",
+      "pro_tip": "When constraints are relative to neighbors in both directions, consider a two-pass greedy: one forward, one backward. This pattern also appears in 'product of array except self' and 'trapping rain water' (prefix/suffix arrays).",
+      "pattern": "Greedy (Two-Pass)",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d07q05",
+      "type": "complexity",
+      "difficulty": "easy",
+      "narrative": "**The Quick Sorter** — An implementation of QuickSort uses the last element as pivot and partitions around it recursively. In the average case (random input), how many comparisons does it make?",
+      "options": ["O(n)", "O(n log n)", "O(n²)", "O(n log²n)"],
+      "correct_index": 1,
+      "explanation": "On average, QuickSort picks a 'good' pivot that roughly splits the array in half. This gives the recurrence T(n) = 2T(n/2) + O(n), same as merge sort = O(n log n). Worst case (already sorted + last pivot) degrades to O(n²).",
+      "pro_tip": "QuickSort's Achilles heel is the pivot choice. Last/first element → O(n²) on sorted input. Randomized pivot or median-of-three eliminates this in practice. In interviews, always mention the worst case and how to avoid it.",
+      "pattern": "Divide and Conquer",
+      "complexity": { "time": "O(n log n) avg, O(n²) worst", "space": "O(log n) avg" }
+    },
+    {
+      "id": "d08q01",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The LRU Browser Cache** — A browser cache stores the `k` most recently accessed pages. When a new page is accessed: if it's in the cache, move it to 'most recent'; if the cache is full, evict the least recently used page. Which data structure combo supports O(1) get and put?",
+      "options": [
+        "Array with linear search for access, remove from end for eviction",
+        "Hash map for O(1) lookup + doubly linked list for O(1) reorder/eviction",
+        "Binary search tree ordered by access time",
+        "Single stack — push on access, remove bottom for eviction"
+      ],
+      "correct_index": 1,
+      "explanation": "Hash map maps keys → linked list nodes for O(1) access. Doubly linked list maintains access order — move accessed nodes to head (O(1) with pointer manipulation). Evict from tail. Both operations are O(1).",
+      "pro_tip": "LRU Cache = HashMap + Doubly Linked List. This is a top interview question. The key insight: the linked list provides O(1) reordering (move to head) and O(1) eviction (remove tail), while the hash map provides O(1) lookup.",
+      "pattern": "Hash Map + Linked List",
+      "complexity": { "time": "O(1) per operation", "space": "O(k)" }
+    },
+    {
+      "id": "d08q02",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Tree Printer** — A hierarchical file system needs to display all files and folders in order, visiting the deepest files first before backtracking to parent directories. Which traversal strategy is this?",
+      "options": ["Breadth-First Search", "Depth-First Search", "Level-Order Traversal", "Binary Search"],
+      "correct_index": 1,
+      "explanation": "DFS explores as deep as possible along each branch before backtracking. This matches 'visit deepest first, then backtrack'. Implemented with recursion or an explicit stack.",
+      "pro_tip": "DFS = stack-based (recursion uses the call stack). BFS = queue-based. DFS is better for: finding any path, topological sort, cycle detection. BFS is better for: shortest path (unweighted), level-by-level processing.",
+      "pattern": "DFS",
+      "complexity": { "time": "O(n)", "space": "O(h)" }
+    },
+    {
+      "id": "d08q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Subsequence Hunter** — Given two strings `s` (length m) and `t` (length n), find the length of their Longest Common Subsequence (LCS). A subsequence maintains relative order but doesn't need to be contiguous. What's the optimal approach?",
+      "options": [
+        "Two pointers scanning both strings simultaneously — O(m + n)",
+        "Generate all subsequences of s and check each in t — O(2^m × n)",
+        "Dynamic programming with a 2D table — O(m × n)",
+        "Sort both strings and find common characters — O(m log m)"
+      ],
+      "correct_index": 2,
+      "explanation": "Build dp[i][j] = LCS length of s[0..i-1] and t[0..j-1]. If s[i-1] == t[j-1]: dp[i][j] = dp[i-1][j-1] + 1. Else: dp[i][j] = max(dp[i-1][j], dp[i][j-1]). O(m×n) time and space.",
+      "pro_tip": "LCS is the template for many 2D DP problems. Variants: Longest Common Substring (contiguous), Edit Distance, Shortest Common Supersequence. If you master the LCS recurrence, you can adapt it to all these.",
+      "pattern": "Dynamic Programming (2D)",
+      "complexity": { "time": "O(m × n)", "space": "O(m × n)" }
+    },
+    {
+      "id": "d08q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Fruit Basket** — A farmer picks fruits from a row of trees. Each tree has one type of fruit. The farmer's basket can hold at most 2 types of fruit. What's the maximum number of trees they can visit in a contiguous stretch? Which pattern applies?",
+      "options": ["Two Pointers", "Sliding Window", "Greedy", "Dynamic Programming"],
+      "correct_index": 1,
+      "explanation": "Sliding window with a hash map counting fruit types in the window. Expand right, adding fruits. When map has more than 2 types, shrink from left until valid. Track max window size.",
+      "pro_tip": "This is 'Longest Substring with At Most K Distinct Characters' in disguise (k=2). The sliding window + hash map pattern handles all 'at most K types' constraint problems. Adjust k for the specific problem.",
+      "pattern": "Sliding Window",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d08q05",
+      "type": "complexity",
+      "difficulty": "medium",
+      "narrative": "**The Matrix Multiplier** — Two square matrices of size `n × n` are multiplied using the standard triple-loop algorithm (row × column dot products). What's the time complexity?",
+      "options": ["O(n)", "O(n²)", "O(n³)", "O(n² log n)"],
+      "correct_index": 2,
+      "explanation": "Three nested loops: for each of n rows, for each of n columns, compute a dot product of n elements. Total: n × n × n = O(n³). Strassen's algorithm improves to ~O(n^2.807) but is rarely used in practice.",
+      "pro_tip": "Matrix multiplication is one of the most important complexity benchmarks. Standard = O(n³). Strassen = O(n^2.807). Theoretical best known ≈ O(n^2.373). If your algorithm reduces to matrix multiplication, its complexity is at least O(n^2.373).",
+      "pattern": "Nested Loops Analysis",
+      "complexity": { "time": "O(n³)", "space": "O(n²)" }
+    },
+    {
+      "id": "d09q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Missing Number** — An array contains `n` distinct numbers from the range `[0, n]`. Exactly one number is missing. What's the most elegant O(n) time, O(1) space solution?",
+      "options": [
+        "Sort the array and find the gap — O(n log n) time",
+        "Use a hash set and check each number — O(n) time, O(n) space",
+        "Compute sum of 0 to n, subtract actual sum — O(n) time, O(1) space",
+        "XOR all elements with indices — O(n) time, O(1) space"
+      ],
+      "correct_index": 2,
+      "explanation": "Expected sum = n(n+1)/2. Actual sum = sum of array. Missing number = expected - actual. O(n) time, O(1) space. XOR also works: XOR all array elements with 0..n; result is the missing number.",
+      "pro_tip": "For 'find the missing/duplicate' problems: (1) Math formula (sum/product) for single missing, (2) XOR for single missing or duplicate (cancellation property), (3) Cycle Detection (Floyd's) for duplicate in [1,n] with no extra space.",
+      "pattern": "Math / Bit Manipulation",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d09q02",
+      "type": "classify",
+      "difficulty": "hard",
+      "narrative": "**The Word Puzzle** — Given a 2D board of characters and a target word, determine if the word exists by following a path of adjacent cells (horizontal or vertical). Each cell may only be used once per word. Which technique systematically explores all valid paths?",
+      "options": ["BFS", "Backtracking (DFS with undo)", "Dynamic Programming", "Trie"],
+      "correct_index": 1,
+      "explanation": "Backtracking: start DFS from each cell matching the first letter. At each step, mark the cell as visited, try all 4 directions for the next character. If a path fails, unmark (backtrack) and try the next direction.",
+      "pro_tip": "Backtracking = DFS + undo. The 'undo' step (unmarking visited cells) is what distinguishes it from plain DFS. Use backtracking when you need to explore all possible paths/combinations and a choice at step k might need to be reversed.",
+      "pattern": "Backtracking",
+      "complexity": { "time": "O(m × n × 4^L)", "space": "O(L)" }
+    },
+    {
+      "id": "d09q03",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Moving Median** — A data stream continuously receives numbers. At any point, you need to efficiently find the median of all numbers received so far. What data structure enables O(log n) insertion and O(1) median retrieval?",
+      "options": [
+        "Sorted array with binary insertion",
+        "Two heaps: a max-heap for the lower half, min-heap for the upper half",
+        "A balanced BST (AVL or Red-Black tree)",
+        "A single heap with a size counter"
+      ],
+      "correct_index": 1,
+      "explanation": "Maintain a max-heap (lower half) and min-heap (upper half), balanced so sizes differ by at most 1. Median = top of max-heap (odd count) or average of both tops (even count). Insert: add to appropriate heap, rebalance if needed.",
+      "pro_tip": "Two-heap technique is the go-to for streaming median. Inserting into a sorted array is O(n) due to shifting. BSTs work but are harder to implement. The two-heap approach is simple, efficient, and a very common interview question.",
+      "pattern": "Two Heaps",
+      "complexity": { "time": "O(log n) insert, O(1) median", "space": "O(n)" }
+    },
+    {
+      "id": "d09q04",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Coin Collector** — A tree-shaped dungeon has gold coins at each node. A player starts at the root and wants to find the path from root to any leaf with the maximum total gold. Which traversal approach works?",
+      "options": ["BFS", "DFS (Recursive)", "Level-Order", "Topological Sort"],
+      "correct_index": 1,
+      "explanation": "DFS from the root, accumulating the gold sum along each path. At each leaf, compare with the current max. Recursively: maxPath(node) = node.gold + max(maxPath(left), maxPath(right)). Base case: null node returns 0.",
+      "pro_tip": "For 'path problems' in trees (max sum, min sum, path exists), DFS is the natural fit. Pass down accumulated values as you recurse. For 'modify and return' patterns, post-order DFS works best — process children before the parent.",
+      "pattern": "DFS / Tree Recursion",
+      "complexity": { "time": "O(n)", "space": "O(h)" }
+    },
+    {
+      "id": "d09q05",
+      "type": "complexity",
+      "difficulty": "hard",
+      "narrative": "**The Regex Matcher** — A naive recursive regex matcher checks if a pattern (with `.` and `*` wildcards) matches a text. The `*` means 'zero or more of the preceding element'. Without memoization, what's the worst-case time complexity for pattern length `m` and text length `n`?",
+      "options": ["O(m × n)", "O(m + n)", "O(2^(m+n))", "O(m × n × min(m,n))"],
+      "correct_index": 2,
+      "explanation": "Without memoization, each `*` can branch into 'use it' or 'skip it' at every position, leading to exponential branching. The recursion tree can have depth m+n with branching factor 2, giving O(2^(m+n)) in the worst case.",
+      "pro_tip": "Exponential recursion is clutching signal telling you to add memoization (→ DP). The memoized version drops to O(m × n) because there are only m × n unique states (i, j). Always check: how many unique subproblems exist?",
+      "pattern": "Recursion / DP Motivation",
+      "complexity": { "time": "O(2^(m+n)) without memo, O(m×n) with DP", "space": "O(m × n)" }
+    },
+    {
+      "id": "d10q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Playlist Deduplicator** — A music service has a sorted playlist with `n` songs where some appear multiple times. Remove duplicates in-place so each song appears at most once. Return the new length. What's the best approach?",
+      "options": [
+        "Use a hash set to track seen songs, copy unique ones — O(n) time, O(n) space",
+        "Two pointers: slow writer, fast reader — O(n) time, O(1) space",
+        "Binary search for each unique element — O(n log n) time",
+        "Recursively remove duplicates — O(n) time, O(n) stack space"
+      ],
+      "correct_index": 1,
+      "explanation": "Since it's sorted, duplicates are adjacent. Use a 'slow' pointer (write position) and a 'fast' pointer (read position). When fast finds a new value, write it at slow and advance slow. O(n) time, O(1) space.",
+      "pro_tip": "The 'slow writer / fast reader' two-pointer pattern is essential for in-place array modifications: removing duplicates, removing specific values, moving zeros to end. The slow pointer marks where to write next.",
+      "pattern": "Two Pointers (Read/Write)",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d10q02",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Calendar Conflict** — A scheduling app has `n` time intervals representing meetings. Merge all overlapping intervals into non-overlapping ones. Which approach works best?",
+      "options": ["Stack", "Sort + Linear Scan", "Priority Queue", "Union-Find"],
+      "correct_index": 1,
+      "explanation": "Sort intervals by start time. Iterate through: if current interval overlaps with the last merged one (start ≤ previous end), extend the previous interval's end. Otherwise, add current as a new merged result.",
+      "pro_tip": "Interval problems almost always start with sorting. Sort by start time for merging and insertion. Sort by end time for scheduling (activity selection). Once sorted, most interval problems reduce to a single linear scan.",
+      "pattern": "Sort + Merge",
+      "complexity": { "time": "O(n log n)", "space": "O(n)" }
+    },
+    {
+      "id": "d10q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Circular Race** — Runners on a circular track have starting energy levels in an array. Running between consecutive stations costs energy. A runner starts with 0 energy and gains from their station, then spends to reach the next. Find the starting station where they can complete the full circuit. What algorithm efficiently finds this?",
+      "options": [
+        "Try each starting point, simulate the run — O(n²)",
+        "Greedy: track cumulative surplus, start from the point with minimum cumulative — O(n)",
+        "Sort stations by energy gain and try from highest — O(n log n)",
+        "Dynamic programming with circular array — O(n)"
+      ],
+      "correct_index": 1,
+      "explanation": "In one pass, track cumulative energy surplus (gain - cost). The valid start point is right after the position with the minimum cumulative surplus. Also verify total surplus ≥ 0 (solution exists).",
+      "pro_tip": "For circular array problems, the 'minimum prefix sum' trick identifies the optimal start point. The position after the global minimum cumulative sum is always the answer (if a solution exists). No need to simulate from each start.",
+      "pattern": "Greedy / Prefix Sum",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d10q04",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Height Checker** — Given a binary search tree with `n` nodes, verify that the tree satisfies the BST property (left < root < right for every node). Which traversal naturally validates this?",
+      "options": ["Inorder (gives sorted sequence)", "Preorder", "Postorder", "Level-order"],
+      "correct_index": 0,
+      "explanation": "Inorder traversal of a valid BST produces a strictly increasing sequence. Perform an inorder traversal and check that each value is greater than the previous. If any value isn't, the tree is invalid.",
+      "pro_tip": "BST + Inorder = Sorted output. This property is used in many BST problems: find kth smallest (inorder to k), validate BST, convert BST to sorted list. If a problem involves BST ordering, think inorder first.",
+      "pattern": "Tree Traversal (Inorder)",
+      "complexity": { "time": "O(n)", "space": "O(h)" }
+    },
+    {
+      "id": "d10q05",
+      "type": "complexity",
+      "difficulty": "medium",
+      "narrative": "**The Suffix Builder** — A function builds all suffixes of a string of length `n` (the string from each position to the end). It stores each suffix as a separate string. What's the total space used by all suffixes combined?",
+      "options": ["O(n)", "O(n log n)", "O(n²)", "O(2^n)"],
+      "correct_index": 2,
+      "explanation": "Suffix from position 0 has length n, from position 1 has length n-1, ..., from position n-1 has length 1. Total characters stored: n + (n-1) + ... + 1 = n(n+1)/2 = O(n²).",
+      "pro_tip": "The sum 1 + 2 + ... + n = n(n+1)/2 = O(n²) appears everywhere: nested loops, suffix arrays, triangle numbers. Recognize this pattern — any time you see a decreasing/increasing linear workload at each step, it's likely O(n²) total.",
+      "pattern": "Summation Analysis",
+      "complexity": { "time": "O(n²)", "space": "O(n²)" }
+    },
+    {
+      "id": "d11q01",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Rotated Finder** — A sorted array of `n` unique elements has been rotated at some pivot (e.g., [4,5,6,7,0,1,2]). Find a target value efficiently. What works?",
+      "options": [
+        "Linear search since binary search doesn't work on rotated arrays — O(n)",
+        "Find the pivot first, then binary search the correct half — O(log n)",
+        "Modified binary search: determine which half is sorted and search accordingly — O(log n)",
+        "Sort the array first, then binary search — O(n log n)"
+      ],
+      "correct_index": 2,
+      "explanation": "In a rotated sorted array, one half is always sorted. Check if the target is in the sorted half; if yes, search there; if not, search the other half. All decisions made at each step cut the space in half — O(log n).",
+      "pro_tip": "For 'search in rotated sorted array', the key insight is: at least one half is always sorted. Check the sorted half first (easy range check), and only go to the unsorted half if the target isn't in the sorted range.",
+      "pattern": "Binary Search (Modified)",
+      "complexity": { "time": "O(log n)", "space": "O(1)" }
+    },
+    {
+      "id": "d11q02",
+      "type": "classify",
+      "difficulty": "hard",
+      "narrative": "**The Treasure Map** — A grid has gold values (positive) and traps (negative values). Starting from the top-left, you can only move right or down. Find the path to the bottom-right that collects the most gold (or loses the least). Which paradigm solves this?",
+      "options": ["Greedy", "Dynamic Programming", "BFS", "Backtracking"],
+      "correct_index": 1,
+      "explanation": "DP on a 2D grid: dp[i][j] = max gold collectible reaching cell (i,j). Since you can only come from above or left: dp[i][j] = grid[i][j] + max(dp[i-1][j], dp[i][j-1]). Fill top-to-bottom, left-to-right.",
+      "pro_tip": "For grid path problems with restricted movement (only right/down), 2D DP is the standard approach. Greedy fails because local decisions can block globally optimal paths. The movement restriction makes this tractable — unrestricted movement would need graph algorithms.",
+      "pattern": "Dynamic Programming (Grid)",
+      "complexity": { "time": "O(r × c)", "space": "O(r × c)" }
+    },
+    {
+      "id": "d11q03",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Power Calculator** — Calculate `x` raised to the power `n` (x^n) where `n` is a non-negative integer. What algorithm achieves O(log n) time?",
+      "options": [
+        "Multiply x by itself n times in a loop — O(n)",
+        "Exponentiation by squaring: if n is even, compute (x^(n/2))²; if odd, x × (x^((n-1)/2))² — O(log n)",
+        "Use logarithms: exp(n × log(x)) — O(1)",
+        "Precompute all powers up to n — O(n) time, O(n) space"
+      ],
+      "correct_index": 1,
+      "explanation": "Exponentiation by squaring halves the problem at each step. x^8 = (x^4)² = ((x^2)²)². Only log₂(n) multiplications needed instead of n.",
+      "pro_tip": "Exponentiation by squaring is not just for numbers — it works for matrix exponentiation too. Matrix power in O(log n) matrix multiplications is used to solve linear recurrences (Fibonacci in O(log n)).",
+      "pattern": "Divide and Conquer",
+      "complexity": { "time": "O(log n)", "space": "O(log n) recursive, O(1) iterative" }
+    },
+    {
+      "id": "d11q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Party Planner** — A town has `n` houses connected in a tree structure (no cycles). Each house has a certain number of party guests. No two directly connected houses can throw parties simultaneously. Find the maximum number of guests across all possible valid selections. What approach is needed?",
+      "options": ["Greedy", "Tree DP", "BFS", "Union-Find"],
+      "correct_index": 1,
+      "explanation": "This is the 'House Robber on a Tree' problem. For each node, maintain two states: dp[node][0] = max guests not including this node, dp[node][1] = max guests including this node. Process leaves first (post-order DFS).",
+      "pro_tip": "DP on trees typically uses post-order DFS: process children before parents. Each node stores states based on children's results. Common tree DP states: 'include this node' vs. 'exclude this node'.",
+      "pattern": "Tree DP",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d11q05",
+      "type": "complexity",
+      "difficulty": "easy",
+      "narrative": "**The Nested Counter** — Consider this code: `for i in range(n): for j in range(i): print(i, j)`. How many total print statements execute?",
+      "options": ["O(n)", "O(n log n)", "O(n²)", "O(n³)"],
+      "correct_index": 2,
+      "explanation": "Inner loop runs 0 + 1 + 2 + ... + (n-1) = n(n-1)/2 times total. This is the arithmetic series sum, which is O(n²). Even though the inner loop size varies, the total is still quadratic.",
+      "pro_tip": "Variable-length inner loops that depend on the outer loop often produce triangular sums: Σi from 0 to n-1 = n(n-1)/2 = O(n²). Don't assume O(n) just because the inner loop doesn't always run n times.",
+      "pattern": "Loop Analysis",
+      "complexity": { "time": "O(n²)", "space": "O(1)" }
+    },
+    {
+      "id": "d12q01",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Skyline Artist** — Given `n` rectangles (buildings) with left edge, right edge, and height, compute the 'skyline' — the outer contour when viewed from the side. What's the most efficient approach?",
+      "options": [
+        "For each x-coordinate, find the max height — O(n × max_width)",
+        "Divide and conquer: merge left and right skylines — O(n log n)",
+        "Line sweep with a max-heap tracking active buildings — O(n log n)",
+        "Both B and C are correct and achieve O(n log n)"
+      ],
+      "correct_index": 3,
+      "explanation": "Both divide-and-conquer (merge skylines like merge sort) and line sweep (process events at edges, use a heap for max height) achieve O(n log n). Line sweep is more common in practice.",
+      "pro_tip": "The Skyline problem is a masterclass in line sweep technique. Convert buildings to events (start/end at each edge), sort events by x-coordinate, and maintain a max-heap of active heights. Key transitions happen when max height changes.",
+      "pattern": "Line Sweep / Divide and Conquer",
+      "complexity": { "time": "O(n log n)", "space": "O(n)" }
+    },
+    {
+      "id": "d12q02",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Password Breaker** — Given a string `s` and a dictionary of words, determine if `s` can be segmented into a sequence of dictionary words (e.g., 'leetcode' → 'leet' + 'code'). Which approach avoids exponential blowup?",
+      "options": ["Greedy (longest match first)", "Dynamic Programming", "Trie only", "Backtracking without memo"],
+      "correct_index": 1,
+      "explanation": "DP with boolean array dp[i] = true if s[0..i-1] can be segmented. For each position i, check all possible last words: if dp[j] is true and s[j..i] is in the dictionary, set dp[i] = true. O(n² × avg_word_length) or O(n²) with a hash set.",
+      "pro_tip": "Word Break is a classic DP problem where greedy fails (e.g., longest match might block a valid shorter segmentation). A Trie can speed up the inner loop but DP is still needed for the outer structure.",
+      "pattern": "Dynamic Programming",
+      "complexity": { "time": "O(n²)", "space": "O(n)" }
+    },
+    {
+      "id": "d12q03",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Duplicate Finder** — An array of `n+1` integers where each integer is in [1, n]. By the pigeonhole principle, at least one duplicate exists. Find it using O(1) extra space and without modifying the array. What technique works?",
+      "options": [
+        "Sort the array and check adjacent elements — O(n log n), modifies array",
+        "Hash set to find first repeat — O(n) time, O(n) space",
+        "Floyd's Tortoise and Hare cycle detection — O(n) time, O(1) space",
+        "Binary search on value range [1, n] — O(n log n) time, O(1) space"
+      ],
+      "correct_index": 2,
+      "explanation": "Treat the array as a linked list where arr[i] points to arr[arr[i]]. A duplicate value creates a cycle. Floyd's algorithm: slow pointer moves 1 step, fast moves 2. They meet in the cycle. Then find the cycle entrance (the duplicate).",
+      "pro_tip": "Floyd's cycle detection isn't just for linked lists — it works on any function f where you iterate x, f(x), f(f(x)), ... This array-as-linked-list trick is powerful: O(n) time, O(1) space, no modifications.",
+      "pattern": "Floyd's Cycle Detection",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d12q04",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Level Reporter** — A binary tree represents an org chart. Management wants a report listing employees level by level (CEO first, then VPs, then directors, etc.). Which traversal produces this output?",
+      "options": ["DFS (Preorder)", "DFS (Inorder)", "BFS (Level-Order)", "DFS (Postorder)"],
+      "correct_index": 2,
+      "explanation": "BFS with a queue naturally processes nodes level by level. Enqueue the root, then for each node dequeued, enqueue its children. Each 'round' of the queue corresponds to one level of the tree.",
+      "pro_tip": "BFS on trees = level-order traversal. To process each level separately, track queue size at the start of each level: `level_size = queue.length`, then process exactly that many nodes before moving to the next level.",
+      "pattern": "BFS (Level-Order)",
+      "complexity": { "time": "O(n)", "space": "O(w)" }
+    },
+    {
+      "id": "d12q05",
+      "type": "complexity",
+      "difficulty": "hard",
+      "narrative": "**The Permutation Generator** — A function generates all permutations of `n` distinct elements. What are the total number of permutations and the time to generate them all?",
+      "options": ["O(2^n) permutations, O(n × 2^n) time", "O(n!) permutations, O(n × n!) time", "O(n²) permutations, O(n³) time", "O(n^n) permutations, O(n^n) time"],
+      "correct_index": 1,
+      "explanation": "There are exactly n! permutations of n elements (n choices for first, n-1 for second, ..., 1 for last = n!). Generating each permutation requires O(n) work to construct/copy. Total: O(n × n!).",
+      "pro_tip": "n! vs 2^n: permutations give n!, subsets give 2^n. For n≥3, n! > 2^n, making permutation problems more expensive. Both are intractable for large n. In interviews, backtracking with pruning is usual, but know the base complexity.",
+      "pattern": "Backtracking / Combinatorics",
+      "complexity": { "time": "O(n × n!)", "space": "O(n)" }
+    },
+    {
+      "id": "d13q01",
+      "type": "mcq",
+      "difficulty": "medium",
+      "narrative": "**The Network Lag** — A network of `n` servers with `m` connections (weighted by latency). A signal sent from server 1 must reach all servers. What's the minimum time until all servers receive the signal?",
+      "options": [
+        "BFS from server 1 — shortest path in unweighted graph",
+        "Dijkstra from server 1 — then answer is the max shortest distance",
+        "Find minimum spanning tree weight",
+        "Bellman-Ford — handles negative latencies"
+      ],
+      "correct_index": 1,
+      "explanation": "Run Dijkstra from server 1 to find shortest path to every server. The answer is the maximum of all shortest paths (the last server to receive the signal). If any server is unreachable, return -1.",
+      "pro_tip": "This is the 'Network Delay Time' problem. It's Dijkstra's + max of distances. Key distinction: MST minimizes total connection cost, Dijkstra minimizes distance from a source. Don't confuse them.",
+      "pattern": "Dijkstra's Algorithm",
+      "complexity": { "time": "O((n + m) log n)", "space": "O(n + m)" }
+    },
+    {
+      "id": "d13q02",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Inventory Sorter** — A warehouse has boxes colored red, white, and blue (only 3 colors). Sort them in-place so all reds come first, then whites, then blues. Which well-known algorithm handles this efficiently?",
+      "options": ["Merge Sort", "Dutch National Flag (Three-Way Partition)", "Counting Sort", "Quick Sort"],
+      "correct_index": 1,
+      "explanation": "Dutch National Flag algorithm: three pointers (low, mid, high). Scan with mid: if 0 (red), swap with low; if 2 (blue), swap with high; if 1 (white), advance. One pass, O(n) time, O(1) space.",
+      "pro_tip": "Dutch National Flag is a generalization of partitioning around a pivot. Useful for: Sort Colors, three-way partition in Quick Sort (handles duplicates better), any '3 categories' in-place reorganization.",
+      "pattern": "Three-Way Partition",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d13q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Codec Designer** — Design an algorithm to serialize a binary tree to a string and deserialize it back to the original tree. Which traversal-based approach cleanly handles null nodes and reconstruction?",
+      "options": [
+        "Inorder traversal only (left-root-right)",
+        "Preorder traversal with null markers (root-left-right with 'null' for missing nodes)",
+        "Level-order with index mapping (like a heap array)",
+        "Postorder traversal only (left-right-root)"
+      ],
+      "correct_index": 1,
+      "explanation": "Preorder with null markers: serialize by visiting root, then left, then right, writing 'null' for missing children. Deserialize by reading values in order and recursively building left then right subtrees. Null markers indicate when to stop recursion.",
+      "pro_tip": "Inorder alone can't reconstruct a unique tree. Preorder + null markers is the simplest serialize/deserialize approach. Alternative: Preorder + Inorder (no nulls needed but requires O(n) lookups). Level-order also works but is more complex.",
+      "pattern": "Tree Serialization / DFS",
+      "complexity": { "time": "O(n)", "space": "O(n)" }
+    },
+    {
+      "id": "d13q04",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Renovation Planner** — A contractor has `n` houses in a row, each needing to be painted one of 3 colors. Painting house `i` with color `c` costs `cost[i][c]`. No two adjacent houses can be the same color. Minimize total painting cost. Which paradigm applies?",
+      "options": ["Greedy", "Dynamic Programming", "Backtracking", "Graph Coloring (BFS)"],
+      "correct_index": 1,
+      "explanation": "DP where dp[i][c] = minimum cost to paint houses 0..i with house i painted color c. Transition: dp[i][c] = cost[i][c] + min(dp[i-1][other colors]). O(n) time (constant 3 colors), O(1) space with optimization.",
+      "pro_tip": "When you have 'no two adjacent' constraints with costs, it's almost always DP. The state is (position, last choice). Greedy fails because choosing the cheapest color locally might force expensive choices later.",
+      "pattern": "Dynamic Programming",
+      "complexity": { "time": "O(n × k)", "space": "O(k)" }
+    },
+    {
+      "id": "d13q05",
+      "type": "complexity",
+      "difficulty": "medium",
+      "narrative": "**The Log Analyzer** — A function processes a log file by repeatedly halving it (binary-search-style) and doing O(1) work at each level, but it doesn't recombine. Recurrence: T(n) = T(n/2) + O(1). What's the complexity?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "correct_index": 1,
+      "explanation": "T(n) = T(n/2) + O(1): one recursive call, halving the input, O(1) work per level. Depth of recursion = log₂(n). Total work = O(1) × log(n) = O(log n). This is binary search's recurrence.",
+      "pro_tip": "Know these recurrences cold: T(n)=T(n/2)+O(1) → O(log n) [binary search]. T(n)=2T(n/2)+O(n) → O(n log n) [merge sort]. T(n)=2T(n/2)+O(1) → O(n) [tree traversal]. T(n)=T(n-1)+O(n) → O(n²) [selection sort].",
+      "pattern": "Recurrence Analysis",
+      "complexity": { "time": "O(log n)", "space": "O(log n)" }
+    },
+    {
+      "id": "d14q01",
+      "type": "mcq",
+      "difficulty": "easy",
+      "narrative": "**The Matrix Scanner** — Given an `m × n` matrix sorted in row-major order (each row sorted, first element of each row > last of previous), determine if a value exists. What's optimal?",
+      "options": [
+        "Binary search each row — O(m log n)",
+        "Treat the entire matrix as a 1D sorted array and binary search — O(log(m × n))",
+        "Start from top-right corner, move left or down — O(m + n)",
+        "Both B and C work, but B is faster"
+      ],
+      "correct_index": 3,
+      "explanation": "Since the matrix is sorted in row-major order, flattening it gives a sorted 1D array. Map index k to (k/n, k%n). Binary search in O(log(mn)). The staircase approach (C) works but is O(m+n), which is slower.",
+      "pro_tip": "For 'sorted matrix' problems, check if it's fully sorted (row-major) or just row-sorted + column-sorted. Fully sorted → treat as 1D array, binary search. Row+column sorted → staircase search from top-right.",
+      "pattern": "Binary Search (Matrix)",
+      "complexity": { "time": "O(log(m × n))", "space": "O(1)" }
+    },
+    {
+      "id": "d14q02",
+      "type": "classify",
+      "difficulty": "medium",
+      "narrative": "**The Component Counter** — An undirected graph has `n` nodes and `m` edges. Some nodes aren't connected to others. Count the number of connected components. Which approach scales best for this specific task?",
+      "options": ["DFS from each unvisited node", "BFS from each unvisited node", "Union-Find (Disjoint Set Union)", "All three work equally well"],
+      "correct_index": 3,
+      "explanation": "All three approaches correctly count connected components in O(n + m) time. DFS/BFS: iterate nodes, run traversal from unvisited ones, increment count. Union-Find: process edges, count distinct roots. In practice Union-Find is simplest for this task.",
+      "pro_tip": "For just counting components, Union-Find is often the cleanest (no recursion, no queue). But if you also need to list the nodes in each component, DFS/BFS is more natural since you're already visiting them.",
+      "pattern": "Graph Traversal / Union-Find",
+      "complexity": { "time": "O(n + m)", "space": "O(n)" }
+    },
+    {
+      "id": "d14q03",
+      "type": "mcq",
+      "difficulty": "hard",
+      "narrative": "**The Alien Dictionary** — Given a sorted list of words in an alien language, determine the order of characters in their alphabet. What combination of techniques is needed?",
+      "options": [
+        "Compare adjacent words to find ordering constraints, then topological sort",
+        "Count character frequencies and sort by frequency",
+        "Build a trie from all words and read off the ordering",
+        "Hash map of character positions and comparison sort"
+      ],
+      "correct_index": 0,
+      "explanation": "Compare consecutive words to extract ordering rules (first differing character gives an edge in the character graph). Then topological sort the graph. If a cycle exists, no valid ordering is possible.",
+      "pro_tip": "Alien Dictionary = build a DAG from comparison constraints + topological sort. The tricky edge case: if a longer word appears before its prefix (e.g., 'abc' before 'ab'), the ordering is invalid — no need even checking further.",
+      "pattern": "Graph Construction + Topological Sort",
+      "complexity": { "time": "O(C) where C = total chars", "space": "O(1) (fixed alphabet)" }
+    },
+    {
+      "id": "d14q04",
+      "type": "classify",
+      "difficulty": "easy",
+      "narrative": "**The Max Finder** — Find the single maximum element in an unsorted array of `n` unique numbers. What's the simplest and most efficient approach?",
+      "options": ["Sort and take the last element", "Linear scan tracking the max", "Build a max-heap and extract", "Binary search"],
+      "correct_index": 1,
+      "explanation": "Simple linear scan: initialize max as the first element, iterate through the array, update max when a larger value is found. O(n) time, O(1) space. You must look at every element at least once, so O(n) is optimal.",
+      "pro_tip": "Finding min/max in an unsorted array has a proven lower bound of Ω(n) — you must examine every element. No clever data structure or algorithm can beat this for a single query. But for repeated queries, preprocess with a segment tree or sparse table.",
+      "pattern": "Linear Scan",
+      "complexity": { "time": "O(n)", "space": "O(1)" }
+    },
+    {
+      "id": "d14q05",
+      "type": "complexity",
+      "difficulty": "hard",
+      "narrative": "**The Fibonacci Computer** — A naive recursive Fibonacci function computes `fib(n) = fib(n-1) + fib(n-2)` with base cases fib(0)=0, fib(1)=1. Without memoization, what is the time complexity?",
+      "options": ["O(n)", "O(n²)", "O(2^n)", "O(n!)"],
+      "correct_index": 2,
+      "explanation": "Each call branches into two recursive calls. The recursion tree has depth n and approximately 2^n nodes. More precisely, T(n) = T(n-1) + T(n-2) + O(1) ≈ O(1.618^n) ≈ O(2^n). With memoization, this drops to O(n).",
+      "pro_tip": "Naive recursive Fibonacci is the poster child for 'why DP exists'. The exponential blowup comes from recomputing the same subproblems ~2^n times. Memoization/bottom-up DP collapses this to O(n) unique subproblems. Matrix exponentiation gets O(log n).",
+      "pattern": "Recursion Analysis",
+      "complexity": { "time": "O(2^n) without memo", "space": "O(n) call stack" }
+    }
+  ]
+}
