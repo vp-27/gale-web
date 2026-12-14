@@ -86,3 +86,8 @@ Updates wait for the player to choose **Update**. Activation only removes older 
 `npm test` checks bank validity, answer shuffling, progression boundaries, interviews, appeals, streak and review timing, old-save migration, Unicode exports, backup recovery, stale submissions, malformed input, quota failures, and long deterministic play sessions. After `npm run build`, the same command also verifies the emitted worker's shell caching, offline navigation fallback, API exclusion, and cache upgrade policy.
 
 The feed keeps at most five live posts, with older layout represented by a lightweight spacer. Full scroll history is a transient interface feature; durable progress and the active card are the saved source of truth.
+
+
+## Third-party assets
+
+Company names and logos identify organizations in fictional interview-practice scenarios. GALE is independent and is not affiliated with or endorsed by those organizations. These marks are owned by their respective holders and are not covered by the repository's MIT license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details on company marks, bundled fonts, and other third-party materials.
